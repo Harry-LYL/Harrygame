@@ -1,0 +1,944 @@
+/* ============================================================================
+ * 《失色纪·修钟人》UI 与视觉全面升级样式表（Hand-Painted Dark Gothic Watercolor）
+ * 在 styles.css 基础上无损增强：主视觉、立绘 HUD、图标系统、标签化手记、哥特卷轴弹窗
+ * ============================================================================ */
+
+:root {
+    --gothic-night: #120d1d;
+    --gothic-plum: #211833;
+    --gothic-glass: rgba(20, 15, 32, 0.80);
+    --gothic-glass-strong: rgba(16, 12, 26, 0.90);
+    --brass-bright: #dfc078;
+    --brass-mid: #b8944c;
+    --brass-dim: rgba(196, 163, 90, 0.36);
+    --paper-cream: #efe5cf;
+    --paper-warm: #d8c8a6;
+    --paper-ink: #221c2c;
+    --crimson-glow: #d4523b;
+    --indigo-glow: #588dd6;
+    --amber-glow: #e0ad4f;
+}
+
+/* ── 主画布色彩微调：保留褪色氛围，同时让手绘角色与生物清晰生动 ── */
+#game-canvas {
+    filter: saturate(0.76) brightness(0.96) contrast(1.04) !important;
+    transition: filter 0.6s ease;
+}
+
+/* ── 全屏入场提示升级 ── */
+#enter-overlay {
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(28, 19, 46, 0.72) 0%, rgba(8, 5, 16, 0.96) 100%),
+        url('assets/bg-start.jpg') center/cover no-repeat !important;
+}
+
+.enter-hint {
+    font-size: clamp(32px, 5vw, 58px) !important;
+    letter-spacing: 0.24em !important;
+    color: #efe2be !important;
+    transform: none !important;
+}
+
+/* ============================================================================
+ * 1. 开始界面升级（手绘水彩主视觉 + 母子插画徽章 + 鎏金按钮）
+ * ============================================================================ */
+#start-screen {
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(16, 11, 28, 0.42) 0%, rgba(10, 7, 20, 0.84) 100%),
+        url('assets/bg-start.jpg') center/cover no-repeat !important;
+    overflow: hidden;
+}
+
+#start-screen::before {
+    background-image:
+        radial-gradient(ellipse at 18% 25%, rgba(194, 69, 45, 0.14) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 72%, rgba(223, 192, 120, 0.14) 0%, transparent 50%) !important;
+}
+
+#clock-tower-bg {
+    opacity: 0.22;
+}
+
+.title-container {
+    margin-bottom: 26px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 替换旧版简笔红线稿 → 复古鎏金画框母子插画徽章 */
+.lore-figure {
+    width: 248px !important;
+    height: 138px !important;
+    margin: 0 auto 14px !important;
+    border-radius: 999px;
+    padding: 4px;
+    background: linear-gradient(135deg, rgba(223, 192, 120, 0.62), rgba(110, 82, 42, 0.3), rgba(223, 192, 120, 0.55));
+    box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.55),
+        0 0 24px rgba(196, 163, 90, 0.22);
+    position: relative;
+    overflow: visible;
+    animation: loreMedallionFloat 5s ease-in-out infinite !important;
+}
+
+.lore-figure-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+    background: #140f20;
+    border: 1px solid rgba(255, 240, 200, 0.25);
+}
+
+.lore-figure-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    display: block;
+    filter: saturate(0.92) contrast(1.06);
+    transition: transform 0.5s ease, filter 0.4s ease;
+}
+
+.lore-figure-hint {
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    transform: translateX(-50%);
+    background: rgba(18, 13, 29, 0.92);
+    border: 1px solid rgba(223, 192, 120, 0.55);
+    color: var(--brass-bright);
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 2px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.lore-figure:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+    filter: drop-shadow(0 0 18px rgba(223, 192, 120, 0.45)) !important;
+}
+.lore-figure:hover .lore-figure-img {
+    transform: scale(1.07);
+    filter: saturate(1.12) brightness(1.06);
+}
+.lore-figure:hover .lore-figure-hint {
+    background: var(--brass-mid);
+    color: #161020;
+}
+
+@keyframes loreMedallionFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+.game-title {
+    font-size: clamp(64px, 9.5vw, 114px) !important;
+    color: #f6ebd1 !important;
+    letter-spacing: 22px !important;
+    padding-left: 22px;
+    text-shadow:
+        0 6px 26px rgba(0, 0, 0, 0.8),
+        0 0 34px rgba(223, 192, 120, 0.35),
+        2px 2px 0 rgba(124, 92, 40, 0.9) !important;
+    margin-bottom: 4px !important;
+}
+
+.game-subtitle {
+    font-size: clamp(28px, 4.2vw, 48px) !important;
+    color: var(--brass-bright) !important;
+    letter-spacing: 26px !important;
+    padding-left: 26px;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85) !important;
+}
+
+.tagline {
+    margin-top: 16px !important;
+    font-size: 17px !important;
+    color: rgba(244, 232, 200, 0.86) !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    letter-spacing: 4px !important;
+}
+
+.start-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 3;
+}
+
+.parchment-btn {
+    background: linear-gradient(180deg, #f3e8ce 0%, #d9c59d 100%) !important;
+    border: 1.5px solid var(--brass-bright) !important;
+    border-radius: 10px !important;
+    color: #21172a !important;
+    font-weight: 700;
+    letter-spacing: 3px;
+    min-width: 210px;
+    box-shadow:
+        0 8px 26px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 0 0 1px rgba(20, 12, 30, 0.4) !important;
+}
+
+.parchment-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.56),
+        0 0 22px rgba(223, 192, 120, 0.42) !important;
+}
+
+#continue-btn {
+    background: linear-gradient(180deg, rgba(40, 28, 60, 0.86) 0%, rgba(24, 17, 38, 0.92) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.72) !important;
+    color: #f3e6c4 !important;
+}
+
+#guide-btn {
+    min-width: 170px;
+    margin-top: 2px !important;
+    background: rgba(18, 13, 29, 0.55) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(223, 192, 120, 0.48) !important;
+    color: rgba(244, 232, 200, 0.9) !important;
+}
+
+.credits {
+    bottom: 22px !important;
+    color: rgba(235, 220, 185, 0.58) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* 世界观插画浮层 */
+.lore-overlay {
+    background: rgba(9, 6, 18, 0.92) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.lore-content {
+    max-width: 680px !important;
+    padding: 32px !important;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(26, 19, 42, 0.92) 0%, rgba(15, 11, 25, 0.96) 100%);
+    border: 1px solid rgba(223, 192, 120, 0.35);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+.lore-art-frame {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 22px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(223, 192, 120, 0.38);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.lore-art-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ============================================================================
+ * 2. 左上角立绘角色状态 HUD（林渡动态头像 + 三维水彩数值条）
+ * ============================================================================ */
+#stats-panel {
+    top: 16px !important;
+    left: 16px !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 14px !important;
+    padding: 10px 16px 10px 10px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(22, 16, 36, 0.84) 0%, rgba(32, 24, 48, 0.76) 100%);
+    border: 1.5px solid rgba(223, 192, 120, 0.42);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 244, 214, 0.14);
+}
+
+#hud-portrait-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hud-portrait-ring {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(145deg, #e5c97f, #7a5c28, #e5c97f);
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.55),
+        0 0 14px rgba(196, 163, 90, 0.28);
+    transition: box-shadow 0.4s ease;
+}
+
+#hud-portrait-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid #181226;
+    transition: filter 0.5s ease;
+}
+
+#hud-mood-badge {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1b142a;
+    border: 1px solid rgba(223, 192, 120, 0.65);
+    color: var(--brass-bright);
+    font-size: 10px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+#hud-portrait-wrap.mood-anxious .hud-portrait-ring {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 16px rgba(90, 130, 210, 0.48);
+}
+#hud-portrait-wrap.mood-fear .hud-portrait-ring {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 82, 59, 0.7);
+    animation: portraitPulseWarn 1.4s ease-in-out infinite;
+}
+
+@keyframes portraitPulseWarn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+.hud-bars-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 196px;
+}
+
+.hud-char-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1px;
+}
+
+.hud-char-name {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 18px;
+    color: #f3e6c8;
+    letter-spacing: 3px;
+}
+
+.hud-char-role {
+    font-size: 11px;
+    color: rgba(223, 192, 120, 0.72);
+    letter-spacing: 1px;
+}
+
+#stats-panel .stat-item {
+    background: rgba(255, 248, 232, 0.06) !important;
+    border: 1px solid rgba(223, 192, 120, 0.22) !important;
+    border-radius: 10px !important;
+    padding: 4px 9px !important;
+    gap: 8px !important;
+    min-width: 196px !important;
+    box-shadow: none !important;
+}
+
+#stats-panel .stat-icon {
+    width: 18px !important;
+    height: 18px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+#stats-panel .stat-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+#stats-panel .color-icon {
+    background: radial-gradient(circle at 35% 30%, #ee745a, #a63220) !important;
+    box-shadow: 0 0 8px rgba(212, 82, 59, 0.55) !important;
+}
+#stats-panel .ink-icon {
+    background: radial-gradient(circle at 35% 30%, #7cb0f2, #315491) !important;
+    box-shadow: 0 0 8px rgba(88, 141, 214, 0.55) !important;
+}
+#stats-panel .warmth-icon {
+    background: radial-gradient(circle at 35% 30%, #f5cf7a, #b37c2a) !important;
+    box-shadow: 0 0 8px rgba(224, 173, 79, 0.55) !important;
+}
+
+#stats-panel .stat-bar {
+    height: 9px !important;
+    background: rgba(8, 6, 16, 0.58) !important;
+    border: 1px solid rgba(223, 192, 120, 0.28) !important;
+    border-radius: 999px !important;
+}
+
+#color-fill {
+    background: linear-gradient(90deg, #9d2e1e 0%, #d85a40 65%, #f0886d 100%) !important;
+}
+#ink-fill {
+    background: linear-gradient(90deg, #2d4b82 0%, #5384c8 65%, #84b4f0 100%) !important;
+}
+#warmth-fill {
+    background: linear-gradient(90deg, #9e6b24 0%, #d9a446 65%, #f4d382 100%) !important;
+}
+
+#stats-panel .stat-label {
+    font-size: 12px !important;
+    color: rgba(244, 234, 210, 0.85) !important;
+    min-width: 28px !important;
+}
+
+.stat-value {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--brass-bright);
+    min-width: 24px;
+    text-align: right;
+    font-weight: 700;
+}
+
+/* ============================================================================
+ * 3. 右上角时间/任务合并面板 & 底部操作栏（哥特暗墨羊皮纸质感）
+ * ============================================================================ */
+#quest-tracker {
+    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(18, 13, 30, 0.90) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.42) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #efe5cf !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+}
+#quest-tracker .tracker-mini-label,
+#quest-tracker #day-display,
+#quest-tracker #quest-title,
+#quest-tracker .quest-step {
+    color: #efe5cf !important;
+}
+#quest-tracker #time-display,
+#quest-tracker #quest-chapter,
+#quest-tracker #quest-objective,
+#quest-tracker #quest-hint {
+    color: rgba(235, 220, 186, 0.82) !important;
+}
+#quest-tracker #tracker-mini-time,
+#quest-tracker #quest-mini-pct {
+    color: var(--brass-bright) !important;
+}
+
+/* 颜料槽升级 */
+#pigment-panel {
+    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(16, 12, 28, 0.92) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.48) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 10px 20px !important;
+    border-radius: 999px !important;
+    gap: 16px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+.pigment-slot {
+    width: 48px !important;
+    height: 48px !important;
+    border: 2px solid var(--brass-bright) !important;
+    background: rgba(12, 9, 20, 0.85) !important;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.pigment-hotkey {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255, 248, 232, 0.92);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+}
+
+#pigment-red .pigment-fill {
+    background: radial-gradient(circle at 30% 30%, #ea6a52 0%, #b53420 100%) !important;
+}
+#pigment-yellow .pigment-fill {
+    background: radial-gradient(circle at 30% 30%, #f5d376 0%, #bd8d31 100%) !important;
+}
+#pigment-blue .pigment-fill {
+    background: radial-gradient(circle at 30% 30%, #7db2f2 0%, #3664a8 100%) !important;
+}
+
+/* 装备栏升级 */
+#equip-panel {
+    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(16, 12, 28, 0.92) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.42) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    min-width: 158px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+}
+.equip-label {
+    color: var(--brass-bright) !important;
+    opacity: 0.9 !important;
+}
+.equip-slot {
+    background: rgba(255, 248, 232, 0.06) !important;
+    border-color: rgba(223, 192, 120, 0.4) !important;
+}
+.equip-name {
+    color: #f3e6c8 !important;
+}
+.equip-effect {
+    color: rgba(235, 214, 174, 0.78) !important;
+    font-weight: 500 !important;
+}
+.equip-icon {
+    width: 30px !important;
+    height: 30px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 232, 200, 0.08) !important;
+    border-radius: 8px !important;
+}
+.equip-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* 背包/调色按钮升级 */
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, rgba(28, 21, 44, 0.90) 0%, rgba(17, 12, 28, 0.94) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.55) !important;
+    color: #f3e6c8 !important;
+    border-radius: 14px !important;
+    padding: 10px 18px !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+.ui-btn:hover {
+    border-color: var(--brass-bright) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 14px rgba(223, 192, 120, 0.28) !important;
+}
+.ui-btn .btn-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 5px;
+    font-size: 11px;
+    background: rgba(223, 192, 120, 0.18);
+    border: 1px solid rgba(223, 192, 120, 0.45);
+    color: var(--brass-bright);
+    font-family: ui-monospace, SFMono-Regular, monospace;
+}
+#inventory-btn {
+    right: 138px !important;
+}
+#craft-btn {
+    right: 20px !important;
+}
+
+/* ============================================================================
+ * 4. 对话框升级（附林渡头像立绘 + 鎏金故事框）
+ * ============================================================================ */
+#dialog-box {
+    background: linear-gradient(180deg, rgba(24, 18, 38, 0.94) 0%, rgba(14, 10, 24, 0.96) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.58) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 244, 214, 0.15) !important;
+    padding: 14px 22px !important;
+    max-width: min(620px, 88vw) !important;
+}
+
+#dialog-box .dialog-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+}
+
+.dialog-portrait {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--brass-bright);
+    box-shadow: 0 0 14px rgba(196, 163, 90, 0.35);
+}
+.dialog-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.dialog-text-wrap {
+    flex: 1;
+}
+.dialog-speaker {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 14px;
+    color: var(--brass-bright);
+    letter-spacing: 2px;
+    margin-bottom: 3px;
+}
+#dialog-text {
+    color: #f4ebd4 !important;
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+}
+
+/* ============================================================================
+ * 5. 背包与调色盘升级（全手绘 SVG 图标 + 羊皮纸卷轴质感）
+ * ============================================================================ */
+.screen {
+    background: rgba(10, 7, 20, 0.78) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.parchment-panel {
+    background: linear-gradient(180deg, #f2e8d2 0%, #dfd0b0 100%) !important;
+    border: 2px solid var(--brass-mid) !important;
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 4px rgba(184, 148, 76, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+.inventory-slot {
+    width: 68px !important;
+    height: 68px !important;
+    background: rgba(34, 24, 52, 0.07) !important;
+    border: 1.5px solid rgba(168, 132, 68, 0.55) !important;
+    border-radius: 12px !important;
+}
+.inventory-slot:hover {
+    background: rgba(223, 192, 120, 0.25) !important;
+    border-color: #9e742c !important;
+    box-shadow: 0 4px 12px rgba(90, 62, 20, 0.2);
+}
+
+.inventory-slot .item-icon,
+.craft-inv-item .ci-icon,
+.craft-slot .cs-icon,
+#craft-preview .cp-icon,
+.recipe-item .item-icon,
+#craft-result .item-icon {
+    background: transparent !important;
+    border-radius: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.inventory-slot .item-icon {
+    width: 44px !important;
+    height: 44px !important;
+}
+.inventory-slot .item-icon svg {
+    width: 40px;
+    height: 40px;
+    filter: drop-shadow(0 2px 3px rgba(26, 18, 40, 0.22));
+}
+.inventory-slot .item-count {
+    background: rgba(24, 18, 36, 0.85);
+    color: #f4e6c6 !important;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 11px !important;
+    bottom: 3px !important;
+    right: 4px !important;
+}
+
+.inv-hint-bar {
+    text-align: center;
+    font-size: 12.5px;
+    color: rgba(42, 32, 54, 0.72);
+    margin-top: -8px;
+    margin-bottom: 6px;
+}
+
+.craft-inv-item {
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 10px !important;
+}
+.craft-inv-item .ci-icon {
+    width: 34px !important;
+    height: 34px !important;
+}
+.craft-inv-item .ci-icon svg {
+    width: 32px;
+    height: 32px;
+}
+.craft-inv-item .ci-count {
+    background: rgba(24, 18, 36, 0.82);
+    color: #f4e6c6 !important;
+    padding: 0 4px;
+    border-radius: 5px;
+    font-size: 10px !important;
+}
+
+.craft-slot .cs-icon {
+    width: 36px !important;
+    height: 36px !important;
+}
+.craft-slot .cs-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+#craft-preview .cp-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border: none !important;
+}
+#craft-preview .cp-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.recipe-item {
+    border-radius: 10px !important;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.recipe-item:not(.unavailable):hover {
+    transform: translateY(-1px);
+    border-color: var(--brass-mid) !important;
+    background: rgba(223, 192, 120, 0.24) !important;
+}
+.recipe-item .item-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0;
+}
+.recipe-item .item-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+/* ============================================================================
+ * 6. 修钟人手记（分标签页 + 生物图鉴实装手绘立绘卡片）
+ * ============================================================================ */
+#guide-panel {
+    background: rgba(9, 6, 18, 0.84) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.guide-scroll {
+    background: linear-gradient(180deg, #1d162c 0%, #140f20 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.45) !important;
+    border-radius: 18px !important;
+    color: #efe5cf !important;
+    max-width: 780px !important;
+    width: 92vw !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72) !important;
+}
+
+.guide-heading {
+    color: var(--brass-bright) !important;
+    border-bottom-color: rgba(223, 192, 120, 0.25) !important;
+}
+
+.guide-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 20px;
+}
+
+.guide-tab {
+    background: rgba(255, 248, 232, 0.06);
+    border: 1px solid rgba(223, 192, 120, 0.3);
+    color: rgba(239, 229, 207, 0.78);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.guide-tab:hover {
+    border-color: var(--brass-bright);
+    color: #fff;
+}
+.guide-tab.active {
+    background: linear-gradient(180deg, #dfc078 0%, #b58d42 100%);
+    border-color: #f0d797;
+    color: #181124;
+    font-weight: 700;
+}
+
+.guide-tab-pane {
+    display: none;
+}
+.guide-tab-pane.active {
+    display: block;
+    animation: fadeInTab 0.25s ease;
+}
+
+@keyframes fadeInTab {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.guide-section h3 {
+    color: var(--brass-bright) !important;
+}
+.guide-section p,
+.guide-section li,
+.guide-stat,
+.guide-table td,
+.guide-table th {
+    color: rgba(242, 234, 214, 0.88) !important;
+}
+.guide-table th {
+    color: var(--brass-bright) !important;
+    border-bottom-color: rgba(223, 192, 120, 0.28) !important;
+}
+.guide-table td {
+    border-bottom-color: rgba(223, 192, 120, 0.14) !important;
+}
+
+/* 生物图鉴插画卡片网格 */
+.bestiary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.bestiary-card {
+    background: linear-gradient(180deg, rgba(255, 248, 232, 0.06) 0%, rgba(16, 12, 28, 0.55) 100%);
+    border: 1px solid rgba(223, 192, 120, 0.32);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+.bestiary-art {
+    width: 108px;
+    height: 108px;
+    border-radius: 14px;
+    background: radial-gradient(circle, rgba(223, 192, 120, 0.14) 0%, rgba(12, 8, 22, 0.65) 100%);
+    border: 1px solid rgba(223, 192, 120, 0.26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+.bestiary-art img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+.bestiary-card h4 {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 20px;
+    color: var(--brass-bright);
+    letter-spacing: 2px;
+}
+.bestiary-tag {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+.bestiary-tag.hero     { color: #caa0f5; }
+.bestiary-tag.friendly { color: #f0d072; }
+.bestiary-tag.hostile  { color: #e87a68; }
+.bestiary-tag.landmark { color: #dfc078; }
+.bestiary-card p {
+    font-size: 12.5px !important;
+    line-height: 1.6;
+    color: rgba(235, 226, 204, 0.82) !important;
+    text-align: left;
+}
+
+/* 暂停与设置面板质感统一 */
+.pause-panel,
+.settings-box {
+    background: linear-gradient(180deg, rgba(28, 21, 44, 0.95) 0%, rgba(16, 12, 28, 0.97) 100%) !important;
+    border: 1.5px solid rgba(223, 192, 120, 0.48) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Tooltip 美化 */
+#tooltip {
+    background: rgba(18, 13, 29, 0.95) !important;
+    border: 1px solid rgba(223, 192, 120, 0.55) !important;
+    color: #f3e8ce !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 窄屏/横屏手机适配 */
+@media (max-height: 540px) {
+    #stats-panel {
+        padding: 6px 10px 6px 8px;
+        gap: 8px !important;
+    }
+    #hud-portrait-wrap {
+        width: 50px;
+        height: 50px;
+    }
+    .hud-portrait-ring {
+        width: 48px;
+        height: 48px;
+    }
+    .hud-char-meta {
+        display: none;
+    }
+    .hud-bars-col,
+    #stats-panel .stat-item {
+        min-width: 145px !important;
+    }
+    .lore-figure {
+        width: 168px !important;
+        height: 94px !important;
+    }
+}

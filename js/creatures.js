@@ -20,9 +20,13 @@ class Creature {
         this.deathTimer = 0;
         this.deathDuration = 0.6; // 秒
         this.deathAlpha = 1;
+        this.hitFlash = 0;
     }
     
     update(dt, player, world) {
+        if (this.hitFlash > 0) {
+            this.hitFlash = Math.max(0, this.hitFlash - dt);
+        }
         if (this.dying) {
             this.deathTimer += dt;
             this.deathAlpha = Math.max(0, 1 - this.deathTimer / this.deathDuration);
@@ -102,19 +106,55 @@ class Creature {
         return Utils.distance(this.x, this.y, x, y);
     }
 
-    // 基类绘制血条（供子类调用）
+    // 基类绘制血条（暗墨羊皮纸鎏金细框风格，供子类调用）
     _drawHpBar(ctx) {
         if (this.hp >= this.maxHp) return;
-        const bw = this.radius * 2;
-        const bh = 4;
-        const bx = -this.radius;
-        const by = -this.radius - 10;
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(bx, by, bw, bh);
-        const pct = this.hp / this.maxHp;
-        const col = pct > 0.5 ? '#7EC850' : pct > 0.25 ? '#F0A030' : '#D03030';
-        ctx.fillStyle = col;
-        ctx.fillRect(bx, by, bw * pct, bh);
+        const bw = Math.max(this.radius * 2, 42);
+        const bh = 6;
+        const bx = -bw / 2;
+        const by = -this.radius - 26;
+        const r = 3;
+        const pct = Math.max(0, Math.min(1, this.hp / this.maxHp));
+
+        const roundRectPath = (x, y, w, h, rad) => {
+            const rr = Math.min(rad, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rr, y);
+            ctx.lineTo(x + w - rr, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+            ctx.lineTo(x + w, y + h - rr);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+            ctx.lineTo(x + rr, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+            ctx.lineTo(x, y + rr);
+            ctx.quadraticCurveTo(x, y, x + rr, y);
+            ctx.closePath();
+        };
+
+        ctx.save();
+        // 暗墨底槽
+        roundRectPath(bx - 1, by - 1, bw + 2, bh + 2, r + 1);
+        ctx.fillStyle = 'rgba(14, 10, 24, 0.82)';
+        ctx.fill();
+
+        // 血量填充
+        if (pct > 0) {
+            const fillW = Math.max(3, bw * pct);
+            const col = pct > 0.5 ? '#84CF58' : pct > 0.25 ? '#EAA338' : '#D9433A';
+            roundRectPath(bx, by, fillW, bh, r);
+            ctx.fillStyle = col;
+            ctx.fill();
+            // 顶部微高光
+            ctx.fillStyle = 'rgba(255, 248, 224, 0.28)';
+            ctx.fillRect(bx + 1, by + 0.8, Math.max(0, fillW - 2), 1.5);
+        }
+
+        // 鎏金羊皮纸边框
+        roundRectPath(bx - 1, by - 1, bw + 2, bh + 2, r + 1);
+        ctx.strokeStyle = 'rgba(223, 192, 120, 0.78)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
     }
 }
 
@@ -214,6 +254,58 @@ class Chrysalis extends Creature {
         ctx.save();
         if (this.dying) ctx.globalAlpha = this.deathAlpha;
         ctx.translate(this.x, this.y + this.swayOffset);
+
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('chrysalis') : null;
+        if (sprite) {
+            const drawH = 64;
+            const drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight); // ~54x64
+
+            // 悬挂丝线
+            ctx.strokeStyle = 'rgba(255, 246, 220, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -drawH * 0.45);
+            ctx.lineTo(0, -drawH * 0.45 - 38);
+            ctx.stroke();
+
+            // 暖金脉冲光晕
+            const haloR = 44 + Math.sin(this.animPhase) * 4;
+            const glowGradient = ctx.createRadialGradient(0, 0, 4, 0, 0, haloR);
+            glowGradient.addColorStop(0, `rgba(255, 232, 175, ${this.glowIntensity * 0.95})`);
+            glowGradient.addColorStop(0.55, `rgba(244, 206, 120, ${this.glowIntensity * 0.35})`);
+            glowGradient.addColorStop(1, 'rgba(255, 228, 181, 0)');
+            ctx.fillStyle = glowGradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 轻柔摇曳的手绘鸣蛹精灵
+            const tilt = Math.sin(this.animPhase * 0.45) * 0.08;
+            const breathe = 1 + Math.sin(this.animPhase) * 0.025;
+            ctx.save();
+            ctx.rotate(tilt);
+            ctx.scale(breathe, 2 - breathe);
+            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+
+            // 标记金色虚线光环
+            if (this.marked) {
+                ctx.save();
+                ctx.rotate(this.animPhase * 0.25);
+                ctx.strokeStyle = 'rgba(223, 192, 120, 0.88)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(0, 0, 31, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            }
+
+            if (!this.dying) this._drawHpBar(ctx);
+            ctx.restore();
+            return;
+        }
         
         // 悬挂丝线
         ctx.strokeStyle = 'rgba(255, 248, 231, 0.4)';
@@ -461,8 +553,69 @@ class AshCrow extends Creature {
         if (this.dying) ctx.globalAlpha = this.deathAlpha;
         ctx.translate(this.x, this.y);
         
-        // 面向移动方向
         const facingRight = this.vx >= 0;
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('ashCrow') : null;
+
+        if (sprite) {
+            const drawW = 72;
+            const drawH = drawW * (sprite.naturalHeight / sprite.naturalWidth); // ~72x60
+            const flap = Math.sin(this.wingPhase);
+            const hoverY = -flap * 4.5;
+            const scaleX = 1 + flap * 0.045;
+            const scaleY = 1 - flap * 0.085;
+            const tilt = flap * 0.065 + (this.state === 'chase' ? 0.08 : 0);
+
+            // 地面投影（随振翅高度微缩）
+            const shadowScale = 1 - flap * 0.08;
+            ctx.fillStyle = 'rgba(10, 8, 20, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(0, this.radius + 9, this.radius * 0.9 * shadowScale, this.radius * 0.3 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            if (!facingRight) ctx.scale(-1, 1);
+            ctx.translate(0, hoverY);
+            ctx.rotate(tilt);
+            ctx.scale(scaleX, scaleY);
+
+            // 蓝紫幽灵眼韵光晕（位于乌鸦头部右上方）
+            const eyeX = drawW * 0.19;
+            const eyeY = -drawH * 0.01;
+            const eyeAura = ctx.createRadialGradient(eyeX, eyeY, 1, eyeX, eyeY, 18);
+            eyeAura.addColorStop(0, 'rgba(190, 128, 255, 0.65)');
+            eyeAura.addColorStop(0.5, 'rgba(130, 72, 210, 0.28)');
+            eyeAura.addColorStop(1, 'rgba(100, 50, 180, 0)');
+            ctx.fillStyle = eyeAura;
+            ctx.beginPath();
+            ctx.arc(eyeX, eyeY, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 受伤受击闪白
+            if (this.hitFlash > 0) {
+                ctx.filter = 'brightness(2.2) saturate(0.4)';
+            }
+
+            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.filter = 'none';
+
+            // 叠加眼部磷光高亮
+            const eyeCore = ctx.createRadialGradient(eyeX, eyeY, 0, eyeX, eyeY, 8);
+            eyeCore.addColorStop(0, 'rgba(235, 195, 255, 0.72)');
+            eyeCore.addColorStop(0.5, 'rgba(155, 92, 245, 0.28)');
+            eyeCore.addColorStop(1, 'rgba(155, 92, 245, 0)');
+            ctx.fillStyle = eyeCore;
+            ctx.beginPath();
+            ctx.arc(eyeX, eyeY, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            if (!this.dying) this._drawHpBar(ctx);
+            ctx.restore();
+            return;
+        }
+
+        // 面向移动方向
         if (!facingRight) {
             ctx.scale(-1, 1);
         }
@@ -741,6 +894,54 @@ class PaperSpider extends Creature {
         // 眩晕抖动
         if (this.stunned) {
             ctx.translate(Utils.random(-3, 3), Utils.random(-3, 3));
+        }
+
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('paperSpider') : null;
+        if (sprite) {
+            const drawW = 74;
+            const drawH = drawW * (sprite.naturalHeight / sprite.naturalWidth); // ~74x62
+            const isMoving = Math.abs(this.vx) > 0.05 || Math.abs(this.vy) > 0.05;
+            const skitter = Math.sin(this.legPhase * (isMoving ? 2.4 : 1.0));
+            const tilt = skitter * (isMoving ? 0.095 : 0.025);
+            const scaleX = 1 + skitter * (isMoving ? 0.045 : 0.015);
+            const scaleY = 1 - skitter * (isMoving ? 0.045 : 0.015);
+
+            // 地面阴影
+            ctx.fillStyle = 'rgba(10, 8, 20, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(0, this.radius + 5, this.radius * 1.15, this.radius * 0.36, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 燃烧橙琥珀光晕
+            if (this.burning) {
+                const burnPulse = 42 + Math.sin(this.animPhase * 4) * 5;
+                const burnGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, burnPulse);
+                burnGrad.addColorStop(0, 'rgba(255, 168, 48, 0.72)');
+                burnGrad.addColorStop(0.55, 'rgba(255, 92, 20, 0.35)');
+                burnGrad.addColorStop(1, 'rgba(255, 70, 0, 0)');
+                ctx.fillStyle = burnGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, burnPulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.save();
+            ctx.rotate(tilt);
+            ctx.scale(scaleX, scaleY);
+
+            if (this.burning) {
+                ctx.filter = 'sepia(0.65) saturate(3.2) hue-rotate(-18deg) brightness(1.12)';
+            } else if (this.hitFlash > 0) {
+                ctx.filter = 'brightness(2.1) saturate(0.5)';
+            }
+
+            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.filter = 'none';
+            ctx.restore();
+
+            if (!this.dying) this._drawHpBar(ctx);
+            ctx.restore();
+            return;
         }
         
         // 蛛网阴影

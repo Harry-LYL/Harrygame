@@ -450,27 +450,6 @@ class Player {
             ctx.globalAlpha = 0.5;
         }
         
-        // 阴影
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-        ctx.beginPath();
-        ctx.ellipse(0, this.radius + 5, this.radius * 0.8, this.radius * 0.3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // 行走摆动
-        const walkBob = this.isMoving ? Math.sin(this.walkCycle) * 3 : 0;
-        const armSwing = this.isMoving ? Math.sin(this.walkCycle) * 0.3 : 0;
-        
-        ctx.translate(0, walkBob);
-        
-        // 哥特式披风（在身体之后绘制，形成背景层）
-        this.drawCape(ctx, armSwing);
-        
-        // 身体 - 哥特长衫
-        this.drawBody(ctx, armSwing);
-        
-        // 头部
-        this.drawHead(ctx);
-        
         // 根据攻击冷却驱动画笔挥击角度
         if (this.attackCooldown > 0) {
             const p = this.attackCooldown / 0.5; // 1→0
@@ -478,14 +457,149 @@ class Player {
         } else {
             this.brushAngle = 0;
         }
-        
-        // 画笔
-        this.drawBrush(ctx, armSwing);
+
+        // 行走摆动
+        const walkBob = this.isMoving ? Math.sin(this.walkCycle) * 3 : 0;
+        const armSwing = this.isMoving ? Math.sin(this.walkCycle) * 0.3 : 0;
+
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('linduSprite') : null;
+
+        if (sprite) {
+            // 阴影（贴合手绘靴底）
+            ctx.fillStyle = 'rgba(12, 8, 22, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, this.radius + 9, this.radius * 0.95, this.radius * 0.34, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const drawH = 82;
+            const drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
+
+            // 呼吸与步伐挤压拉伸 + 轻度步伐倾斜
+            const breathe = Math.sin(this.animPhase * 1.1);
+            const scaleX = this.isMoving
+                ? 1 + Math.sin(this.walkCycle * 2) * 0.035
+                : 1 + breathe * 0.018;
+            const scaleY = this.isMoving
+                ? 1 - Math.sin(this.walkCycle * 2) * 0.035
+                : 1 - breathe * 0.018;
+            const strideTilt = this.isMoving ? Math.sin(this.walkCycle) * 0.07 : 0;
+
+            // 攻击前探与挥击倾角
+            let lungeX = 0;
+            let lungeTilt = 0;
+            if (this.attackCooldown > 0) {
+                const swingProgress = 1 - (this.attackCooldown / 0.5); // 0→1
+                const thrust = Math.sin(swingProgress * Math.PI);
+                lungeX = thrust * 9;
+                lungeTilt = thrust * 0.14;
+            }
+
+            ctx.save();
+            ctx.translate(lungeX, walkBob - 6);
+            ctx.rotate(strideTilt + lungeTilt);
+            ctx.scale(scaleX, scaleY);
+            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+
+            // 攻击时叠加紫金/绯红墨笔斩击弧效
+            if (this.attackCooldown > 0) {
+                this.drawAttackArc(ctx, armSwing);
+            }
+        } else {
+            // 阴影
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.beginPath();
+            ctx.ellipse(0, this.radius + 5, this.radius * 0.8, this.radius * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.translate(0, walkBob);
+            
+            // 哥特式披风（在身体之后绘制，形成背景层）
+            this.drawCape(ctx, armSwing);
+            
+            // 身体 - 哥特长衫
+            this.drawBody(ctx, armSwing);
+            
+            // 头部
+            this.drawHead(ctx);
+            
+            // 画笔
+            this.drawBrush(ctx, armSwing);
+        }
         
         ctx.restore();
         
         // 绘制放置的物品
         this.drawPlacedItems(ctx);
+    }
+
+    drawAttackArc(ctx, armSwing) {
+        const attackP = this.attackCooldown / 0.5; // 1→0
+        const progress = 1 - attackP;
+        const arcAlpha = Math.sin(progress * Math.PI) * 0.92;
+        if (arcAlpha <= 0.02) return;
+
+        const totalAngle = armSwing * 0.6 + this.brushAngle;
+        const arcRadius = 38;
+        const startA = totalAngle - Math.PI / 2 - 0.15;
+        const endA   = totalAngle - Math.PI / 2 + Math.PI * 0.88;
+
+        ctx.save();
+        ctx.translate(16, -2);
+
+        // 外层紫晶发光弧
+        ctx.save();
+        ctx.globalAlpha = arcAlpha * 0.52;
+        ctx.strokeStyle = '#9B30D0';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = '#C060FF';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, arcRadius, startA, endA);
+        ctx.stroke();
+
+        // 中层亮紫水彩笔触
+        ctx.globalAlpha = arcAlpha * 0.78;
+        ctx.strokeStyle = '#D48CFF';
+        ctx.lineWidth = 4.5;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, arcRadius, startA + 0.08, endA);
+        ctx.stroke();
+
+        // 内层绯红墨锋线
+        ctx.globalAlpha = arcAlpha * 0.92;
+        ctx.strokeStyle = '#D41B4A';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = '#FF4070';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(0, 0, arcRadius - 2, startA + 0.12, endA);
+        ctx.stroke();
+        ctx.restore();
+
+        // 弧尾飞散紫红墨滴
+        if (attackP < 0.65) {
+            const tipX = Math.cos(endA) * arcRadius;
+            const tipY = Math.sin(endA) * arcRadius;
+            for (let i = 0; i < 4; i++) {
+                const spread = (i - 1.5) * 4.5;
+                ctx.save();
+                ctx.globalAlpha = arcAlpha * (0.55 + (i % 2) * 0.3);
+                ctx.fillStyle = i % 2 === 0 ? '#A84CE8' : '#D41B4A';
+                ctx.beginPath();
+                ctx.arc(
+                    tipX + Math.cos(endA + 0.5) * spread + Utils.random(-4, 4),
+                    tipY + Math.sin(endA + 0.5) * spread + Utils.random(-4, 4),
+                    1.6 + (i % 3) * 0.8, 0, Math.PI * 2
+                );
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        ctx.restore();
     }
     
     drawCape(ctx, armSwing) {

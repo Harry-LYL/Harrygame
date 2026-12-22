@@ -23,8 +23,8 @@ class World {
         // 地图区域
         this.zones = [];
         
-        // 古钟位置
-        this.clockTower = { x: width - 150, y: 150 };
+        // 古钟位置（为高耸哥特钟塔塔尖留出顶部空间）
+        this.clockTower = { x: width - 170, y: 320 };
         this.clockPieces = [
             { x: 200, y: 300, found: false },
             { x: width / 2, y: height - 200, found: false },
@@ -578,9 +578,175 @@ class World {
     drawClockTower(ctx, player) {
         const x = this.clockTower.x;
         const y = this.clockTower.y;
+        const towerImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('clockTower') : null;
         
         ctx.save();
         ctx.translate(x, y);
+
+        if (towerImg) {
+            const drawW = 136;
+            const drawH = drawW * (towerImg.naturalHeight / towerImg.naturalWidth); // ~393px
+            const drawX = -drawW / 2;
+            const drawY = 92 - drawH; // 塔基稳落在 y + 92
+
+            // 钟盘中心实测坐标（landmark-clocktower.png 194x560 中心铆钉位于 (70.8, 280.5) => (0.365w, 0.501h)）
+            const dialX = drawX + drawW * 0.365;
+            const dialY = drawY + drawH * 0.501;
+
+            // 地面阴影
+            ctx.fillStyle = 'rgba(12, 8, 22, 0.34)';
+            ctx.beginPath();
+            ctx.ellipse(0, 86, 62, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 柔和金色雾光（随修复进度 0→3 逐渐明亮）
+            const tSec = Date.now() / 1000;
+            const repairLevel = Math.max(0, Math.min(3, player.clockOilUsed || 0));
+            const pulse = 1 + Math.sin(tSec * 1.6) * 0.08;
+            const mistR = (88 + repairLevel * 28) * pulse;
+            const mistAlpha = 0.14 + repairLevel * 0.13;
+            const mistGrad = ctx.createRadialGradient(dialX, dialY, 10, dialX, dialY, mistR);
+            mistGrad.addColorStop(0, `rgba(244, 214, 130, ${mistAlpha})`);
+            mistGrad.addColorStop(0.55, `rgba(196, 163, 90, ${mistAlpha * 0.42})`);
+            mistGrad.addColorStop(1, 'rgba(196, 163, 90, 0)');
+            ctx.fillStyle = mistGrad;
+            ctx.beginPath();
+            ctx.arc(dialX, dialY, mistR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 手绘残破哥特古钟塔
+            ctx.drawImage(towerImg, drawX, drawY, drawW, drawH);
+
+            // 修复后钟面暖金微光
+            if (repairLevel > 0) {
+                const faceGlow = ctx.createRadialGradient(dialX, dialY, 2, dialX, dialY, 24);
+                faceGlow.addColorStop(0, `rgba(255, 232, 155, ${0.18 + repairLevel * 0.1})`);
+                faceGlow.addColorStop(1, 'rgba(255, 220, 120, 0)');
+                ctx.fillStyle = faceGlow;
+                ctx.beginPath();
+                ctx.arc(dialX, dialY, 24, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 实时动态黄铜时针 & 分针（含等距斜视投影，精准贴合罗马数字表盘）
+            const repairFrac = repairLevel / 3;
+            const liveSpin = repairLevel > 0
+                ? tSec * (0.28 * repairLevel)
+                : Math.sin(tSec * 2.1) * 0.045;
+            const hourAngle = repairFrac * Math.PI * 2 - Math.PI / 2 + liveSpin * 0.16;
+            const minuteAngle = repairFrac * Math.PI * 2 * 3 - Math.PI / 2 + liveSpin;
+
+            const handPt = (angle, len) => {
+                const dx = Math.cos(angle) * len * 0.88;
+                const dy = Math.sin(angle) * len + dx * 0.18;
+                return { x: dialX + dx, y: dialY + dy };
+            };
+
+            const hourTip = handPt(hourAngle, drawW * 0.082);
+            const minTip  = handPt(minuteAngle, drawW * 0.122);
+
+            ctx.lineCap = 'round';
+
+            // 指针微阴影
+            ctx.strokeStyle = 'rgba(28, 18, 10, 0.55)';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(dialX + 0.8, dialY + 1);
+            ctx.lineTo(hourTip.x + 0.8, hourTip.y + 1);
+            ctx.stroke();
+
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(dialX + 0.8, dialY + 1);
+            ctx.lineTo(minTip.x + 0.8, minTip.y + 1);
+            ctx.stroke();
+
+            // 时针（古铜金）
+            ctx.strokeStyle = '#3B2814';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(dialX, dialY);
+            ctx.lineTo(hourTip.x, hourTip.y);
+            ctx.stroke();
+            ctx.strokeStyle = '#DFC078';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(dialX, dialY);
+            ctx.lineTo(hourTip.x, hourTip.y);
+            ctx.stroke();
+
+            // 分针（精锻黄铜）
+            ctx.strokeStyle = '#2E1E10';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(dialX, dialY);
+            ctx.lineTo(minTip.x, minTip.y);
+            ctx.stroke();
+            ctx.strokeStyle = '#F0D58A';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.moveTo(dialX, dialY);
+            ctx.lineTo(minTip.x, minTip.y);
+            ctx.stroke();
+
+            // 中心黄铜轴钉
+            ctx.fillStyle = '#3B2814';
+            ctx.beginPath();
+            ctx.arc(dialX, dialY, 3.0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#F5DE9A';
+            ctx.beginPath();
+            ctx.arc(dialX, dialY, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 塔基下方鎏金修复进度胶囊
+            const pillW = 74;
+            const pillH = 22;
+            const pillX = -pillW / 2;
+            const pillY = 98;
+            const pr = 11;
+
+            ctx.beginPath();
+            ctx.moveTo(pillX + pr, pillY);
+            ctx.lineTo(pillX + pillW - pr, pillY);
+            ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pr);
+            ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pr, pillY + pillH);
+            ctx.lineTo(pillX + pr, pillY + pillH);
+            ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pr);
+            ctx.quadraticCurveTo(pillX, pillY, pillX + pr, pillY);
+            ctx.closePath();
+
+            ctx.fillStyle = 'rgba(18, 13, 29, 0.86)';
+            ctx.fill();
+            ctx.strokeStyle = repairLevel > 0 ? '#E8CA7E' : 'rgba(223, 192, 120, 0.55)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // 3 枚齿轮进度圆点 + 数值
+            for (let i = 0; i < 3; i++) {
+                const dotX = pillX + 14 + i * 10;
+                const dotY = pillY + pillH / 2;
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, 3.2, 0, Math.PI * 2);
+                if (i < repairLevel) {
+                    ctx.fillStyle = '#F4D272';
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = 'rgba(223, 192, 120, 0.6)';
+                    ctx.lineWidth = 1.1;
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = repairLevel > 0 ? '#F6DE95' : '#D9C598';
+            ctx.font = 'bold 12px "ZCOOL XiaoWei", serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${repairLevel}/3`, pillX + pillW - 10, pillY + pillH / 2 + 0.5);
+
+            ctx.restore();
+            return;
+        }
         
         // 塔身
         const towerGradient = ctx.createLinearGradient(-40, -100, 40, 100);

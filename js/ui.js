@@ -26,6 +26,12 @@ class UI {
             colorStat: document.getElementById('color-stat'),
             inkStat: document.getElementById('ink-stat'),
             warmthStat: document.getElementById('warmth-stat'),
+            colorVal: document.getElementById('color-val'),
+            inkVal: document.getElementById('ink-val'),
+            warmthVal: document.getElementById('warmth-val'),
+            hudPortraitWrap: document.getElementById('hud-portrait-wrap'),
+            hudPortraitImg: document.getElementById('hud-portrait-img'),
+            hudMoodBadge: document.getElementById('hud-mood-badge'),
             dayDisplay: document.getElementById('day-display'),
             timeDisplay: document.getElementById('time-display'),
             pigmentRed: document.getElementById('pigment-red'),
@@ -58,6 +64,36 @@ class UI {
         
         this.bindEvents();
         this.initInventoryGrid();
+        this.initGuideTabs();
+    }
+
+    initGuideTabs() {
+        UI.bindGuideTabs();
+    }
+
+    static bindGuideTabs() {
+        const tabs = document.querySelectorAll('#guide-panel .guide-tab');
+        const panes = document.querySelectorAll('#guide-panel .guide-tab-pane');
+        const scrollBox = document.querySelector('#guide-panel .guide-scroll');
+        if (!tabs.length || !panes.length) return;
+
+        tabs.forEach(tab => {
+            if (tab.dataset.tabBound === '1') return;
+            tab.dataset.tabBound = '1';
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                tabs.forEach(t => t.classList.toggle('active', t === tab));
+                panes.forEach(p => p.classList.toggle('active', p.dataset.pane === target));
+                if (scrollBox) scrollBox.scrollTop = 0;
+            });
+        });
+    }
+
+    _getItemIconSvg(itemId, fallbackColor) {
+        if (typeof GameAssets !== 'undefined' && typeof GameAssets.getItemIconSvg === 'function') {
+            return GameAssets.getItemIconSvg(itemId, fallbackColor);
+        }
+        return '';
     }
     
     bindEvents() {
@@ -183,16 +219,46 @@ class UI {
         const colorPercent = (player.stats.color / player.maxStats.color) * 100;
         this.elements.colorFill.style.width = colorPercent + '%';
         this.updateStatWarning(this.elements.colorStat, colorPercent);
+        if (this.elements.colorVal) {
+            this.elements.colorVal.textContent = Math.round(player.stats.color);
+        }
         
         // 墨韵值
         const inkPercent = (player.stats.ink / player.maxStats.ink) * 100;
         this.elements.inkFill.style.width = inkPercent + '%';
         this.updateStatWarning(this.elements.inkStat, inkPercent);
+        if (this.elements.inkVal) {
+            this.elements.inkVal.textContent = Math.round(player.stats.ink);
+        }
         
         // 纸温值
         const warmthPercent = (player.stats.warmth / player.maxStats.warmth) * 100;
         this.elements.warmthFill.style.width = warmthPercent + '%';
         this.updateStatWarning(this.elements.warmthStat, warmthPercent);
+        if (this.elements.warmthVal) {
+            this.elements.warmthVal.textContent = Math.round(player.stats.warmth);
+        }
+
+        // 动态头像饱和度与心境徽章
+        if (this.elements.hudPortraitImg) {
+            const sat = (0.25 + (colorPercent / 100) * 0.85).toFixed(2);
+            this.elements.hudPortraitImg.style.filter = `saturate(${sat})`;
+        }
+        if (this.elements.hudMoodBadge && this.elements.hudPortraitWrap) {
+            const moodMap = {
+                calm:    { text: '平宁', cls: 'mood-calm' },
+                anxious: { text: '不安', cls: 'mood-anxious' },
+                fear:    { text: '惊悸', cls: 'mood-fear' }
+            };
+            const mood = moodMap[player.emotionState] || moodMap.calm;
+            if (this.elements.hudMoodBadge.textContent !== mood.text) {
+                this.elements.hudMoodBadge.textContent = mood.text;
+            }
+            if (!this.elements.hudPortraitWrap.classList.contains(mood.cls)) {
+                this.elements.hudPortraitWrap.classList.remove('mood-calm', 'mood-anxious', 'mood-fear');
+                this.elements.hudPortraitWrap.classList.add(mood.cls);
+            }
+        }
     }
     
     updateStatWarning(element, percent) {
@@ -223,6 +289,10 @@ class UI {
         const player = this.game.player;
         if (!player) return;
         const weapon = player.equippedWeapon;
+        const weaponKey = weapon ? weapon.id : '__empty__';
+        if (this._lastEquippedWeaponKey === weaponKey) return;
+        this._lastEquippedWeaponKey = weaponKey;
+
         const slot   = this.elements.equipWeaponSlot;
         const icon   = this.elements.equipWeaponIcon;
         const name   = this.elements.equipWeaponName;
@@ -230,7 +300,14 @@ class UI {
 
         if (weapon) {
             slot.classList.add('has-item');
-            icon.style.background = weapon.color || '#1A1A2E';
+            const svg = this._getItemIconSvg(weapon.id, weapon.color || '#1A1A2E');
+            if (svg) {
+                icon.style.background = 'transparent';
+                icon.innerHTML = svg;
+            } else {
+                icon.innerHTML = '';
+                icon.style.background = weapon.color || '#1A1A2E';
+            }
             name.textContent = weapon.name;
             // 效果说明
             const lines = [];
@@ -240,6 +317,7 @@ class UI {
         } else {
             slot.classList.remove('has-item');
             icon.style.background = 'transparent';
+            icon.innerHTML = '<span style="opacity:0.4;font-size:13px;color:#dfc078;">—</span>';
             name.textContent = '—';
             effect.textContent = '未装备武器，攻击力 10';
         }
@@ -378,7 +456,12 @@ class UI {
                 
                 const icon = document.createElement('div');
                 icon.className = 'item-icon';
-                icon.style.backgroundColor = item.color;
+                const svg = this._getItemIconSvg(item.id, item.color);
+                if (svg) {
+                    icon.innerHTML = svg;
+                } else {
+                    icon.style.backgroundColor = item.color;
+                }
                 
                 const count = document.createElement('span');
                 count.className = 'item-count';
@@ -499,8 +582,9 @@ class UI {
             el.dataset.itemId = item.id;
             el.dataset.count = available;
             el.draggable = true;
+            const iconSvg = this._getItemIconSvg(item.id, item.color);
             el.innerHTML = `
-                <div class="ci-icon" style="background-color:${item.color}"></div>
+                <div class="ci-icon"${iconSvg ? '' : ` style="background-color:${item.color}"`}>${iconSvg}</div>
                 <span class="ci-count">${available}</span>
                 <span class="ci-name">${item.name}</span>
             `;
@@ -635,7 +719,8 @@ class UI {
             const data = this.craftSlotData[i];
             if (data.itemId) {
                 const color = this._getItemColor(data.itemId);
-                el.innerHTML = `<div class="cs-icon" style="background:${color}"></div><span class="cs-count">×${data.count}</span>`;
+                const iconSvg = this._getItemIconSvg(data.itemId, color);
+                el.innerHTML = `<div class="cs-icon"${iconSvg ? '' : ` style="background:${color}"`}>${iconSvg}</div><span class="cs-count">×${data.count}</span>`;
                 el.classList.add('filled');
                 el.title = `${this.getItemName(data.itemId)} ×${data.count}（点击移除）`;
             } else {
@@ -691,8 +776,9 @@ class UI {
 
         if (matched) {
             preview.className = '';
+            const iconSvg = this._getItemIconSvg(matched.id, matched.color);
             preview.innerHTML = `
-                <div class="cp-icon" style="background:${matched.color}"></div>
+                <div class="cp-icon"${iconSvg ? '' : ` style="background:${matched.color}"`}>${iconSvg}</div>
                 <span>→ <strong>${matched.name}</strong></span>
             `;
             btn.disabled = false;
@@ -784,8 +870,10 @@ class UI {
 
         // 显示结果动画 + 闪光
         this.elements.craftResult.classList.add('success');
+        const resultSvg = this._getItemIconSvg(recipe.id, recipe.color)
+            .replace('<svg ', '<svg style="width:48px;height:48px;display:block;" ');
         this.elements.craftResult.innerHTML = `
-            <div class="item-icon" style="background-color:${recipe.color};width:50px;height:50px;border-radius:50%;margin:0 auto;"></div>
+            <div class="item-icon" style="${resultSvg ? '' : `background-color:${recipe.color};`}width:52px;height:52px;margin:0 auto;">${resultSvg}</div>
             <p>${recipe.name}</p>
         `;
         setTimeout(() => {
@@ -855,8 +943,9 @@ class UI {
             return `${this.getItemName(ing.item)}×${ing.count}`;
         }).join(' + ');
 
+        const recipeSvg = this._getItemIconSvg(recipe.id, recipe.color);
         recipeDiv.innerHTML = `
-            <div class="item-icon" style="background-color:${recipe.color};width:30px;height:30px;border-radius:50%;"></div>
+            <div class="item-icon"${recipeSvg ? '' : ` style="background-color:${recipe.color};width:30px;height:30px;border-radius:50%;"`}>${recipeSvg}</div>
             <div>
                 <strong>${recipe.name}</strong><br>
                 <small>${ingredientText}</small>
@@ -1183,6 +1272,92 @@ class UI {
     }
 
     _drawEndCharacter(ctx, W, H, isDeath, t) {
+        // 优先使用林渡手绘角色立绘
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('linduSprite') : null;
+        if (sprite) {
+            const cx = W * 0.5;
+            const cy = H * 0.53;
+            const floatY = isDeath
+                ? Math.min(t * 1.5, 9)
+                : Math.sin(t * 1.4) * 3.5;
+            const deathAlpha = isDeath ? Math.max(0.36, 1 - t * 0.032) : 1.0;
+            const deathSat   = isDeath ? Math.max(0, 1 - t * 0.06) : 1.0;
+            const drawH = Math.min(H * 0.78, 162);
+            const drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
+            const breathe = 1 + Math.sin(t * 1.6) * (isDeath ? 0.008 : 0.02);
+
+            ctx.save();
+            ctx.translate(cx, cy + floatY);
+            ctx.globalAlpha = deathAlpha;
+
+            // 地面阴影
+            ctx.fillStyle = isDeath ? 'rgba(10, 8, 18, 0.32)' : 'rgba(14, 10, 28, 0.34)';
+            ctx.beginPath();
+            ctx.ellipse(0, drawH * 0.48, drawW * 0.34, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 胜利：金色与三原色水彩柔光光环
+            if (!isDeath) {
+                const haloR = drawH * 0.62 + Math.sin(t * 1.5) * 6;
+                const halo = ctx.createRadialGradient(0, -4, 8, 0, -4, haloR);
+                halo.addColorStop(0, 'rgba(244, 214, 130, 0.34)');
+                halo.addColorStop(0.55, 'rgba(160, 102, 224, 0.14)');
+                halo.addColorStop(1, 'rgba(196, 163, 90, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(0, -4, haloR, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 绘制手绘角色（死亡时逐步褪色灰度化）
+            ctx.save();
+            if (isDeath) {
+                const gray = (1 - deathSat).toFixed(2);
+                ctx.filter = `grayscale(${gray}) saturate(${deathSat.toFixed(2)}) brightness(${(0.78 + deathSat * 0.22).toFixed(2)})`;
+            }
+            ctx.scale(breathe, 2 - breathe);
+            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.filter = 'none';
+            ctx.restore();
+
+            if (!isDeath) {
+                // 胜利：环绕水彩彩晕光点
+                const motes = [
+                    { a: t * 1.1,               rx: drawW * 0.44, ry: drawH * 0.30, r: 5.5, col: 'rgba(223, 192, 120, 0.55)' },
+                    { a: t * 1.1 + Math.PI * 0.66, rx: drawW * 0.48, ry: drawH * 0.26, r: 4.5, col: 'rgba(194, 69, 45, 0.45)' },
+                    { a: t * 1.1 + Math.PI * 1.33, rx: drawW * 0.42, ry: drawH * 0.34, r: 4.8, col: 'rgba(92, 148, 224, 0.48)' }
+                ];
+                motes.forEach(m => {
+                    const mx = Math.cos(m.a) * m.rx;
+                    const my = Math.sin(m.a) * m.ry - 6;
+                    ctx.fillStyle = m.col;
+                    ctx.beginPath();
+                    ctx.arc(mx, my, m.r * (0.9 + Math.sin(t * 2 + m.a) * 0.15), 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else {
+                // 死亡：飘散灰烬消散颗粒
+                const dissolveProg = Math.min(0.85, 0.25 + t * 0.08);
+                ctx.save();
+                ctx.globalAlpha = 0.55 * dissolveProg;
+                for (let i = 0; i < 12; i++) {
+                    const seed = i * 1.73;
+                    const drift = (t * (10 + (i % 4) * 4) + i * 19) % (drawH * 0.85);
+                    const px = Math.sin(seed + t * 0.9) * (drawW * 0.36);
+                    const py = drawH * 0.38 - drift;
+                    const pr = 1.2 + (i % 3) * 0.7;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(165, 160, 178, 0.85)' : 'rgba(115, 110, 132, 0.8)';
+                    ctx.beginPath();
+                    ctx.arc(px, py, pr, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            ctx.restore();
+            return;
+        }
+
         // 与游戏角色完全一致的哥特风格，坐标系以人物中心为原点
         const cx = W * 0.5;
         const cy = H * 0.56;
@@ -1502,5 +1677,14 @@ class UI {
     
     hide() {
         this.elements.uiLayer.classList.add('hidden');
+    }
+}
+
+// 开始界面尚未实例化 UI 时即可使用「修钟人手记」标签页切换
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => UI.bindGuideTabs());
+    } else {
+        UI.bindGuideTabs();
     }
 }
