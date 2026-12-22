@@ -942,3 +942,71 @@
         height: 94px !important;
     }
 }
+
+
+/* ============================================================================
+ * 7. 字体回退、教程层级防遮挡与窄屏底部栏自适应补丁
+ * ============================================================================ */
+body,
+.guide-scroll,
+.guide-section p,
+.guide-section li,
+.guide-table,
+.bestiary-card p {
+    font-family: 'ZCOOL XiaoWei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Serif SC', 'Microsoft YaHei', serif !important;
+}
+
+/* 弹窗永远高于教程提示和浮动按键提示 */
+#inventory-screen,
+#craft-screen,
+#pause-menu,
+#settings-panel,
+#guide-panel,
+#end-screen {
+    z-index: 260 !important;
+}
+
+.tutorial-objective,
+#tutorial-objective,
+.tutorial-key-hint {
+    z-index: 45 !important;
+}
+
+/* 避开左上角立绘 HUD，避免窄屏/分屏时教程卡片压住数值 */
+@media (max-width: 1120px) {
+    .tutorial-objective,
+    #tutorial-objective {
+        top: 158px !important;
+    }
+}
+
+/* 窄屏/分屏底部栏防重叠：紧凑装备栏、颜料槽与按钮间距 */
+@media (max-width: 960px) {
+    #equip-panel {
+        left: 12px !important;
+        bottom: 14px !important;
+        min-width: 126px !important;
+        padding: 7px 10px !important;
+    }
+    #pigment-panel {
+        left: 44% !important;
+        bottom: 14px !important;
+        padding: 7px 14px !important;
+        gap: 10px !important;
+    }
+    .pigment-slot {
+        width: 38px !important;
+        height: 38px !important;
+    }
+    .ui-btn {
+        bottom: 14px !important;
+        padding: 8px 12px !important;
+        font-size: 14px !important;
+    }
+    #inventory-btn {
+        right: 108px !important;
+    }
+    #craft-btn {
+        right: 12px !important;
+    }
+}
