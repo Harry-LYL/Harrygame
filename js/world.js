@@ -23,13 +23,19 @@ class World {
         // 地图区域
         this.zones = [];
         
-        // 古钟位置（为高耸哥特钟塔塔尖留出顶部空间）
-        this.clockTower = { x: width - 170, y: 320 };
+        // 古钟位置（为高耸手绘歪斜钟塔留出顶部空间）
+        this.clockTower = { x: width - 190, y: 340 };
         this.clockPieces = [
             { x: 200, y: 300, found: false },
             { x: width / 2, y: height - 200, found: false },
             { x: width - 200, y: height / 2, found: false }
         ];
+
+        // 地表平铺缓存与手绘环境装饰（枯树 / 地面排线碎石）
+        this._turfPattern = null;
+        this._turfPatternImg = null;
+        this.decorTrees = [];
+        this.groundTufts = [];
         
         // 环境效果
         this.saturationBoost = 0;
@@ -52,9 +58,81 @@ class World {
     generateWorld() {
         // 生成资源节点
         this.generateResources();
+
+        // 生成确定性手绘蘸水笔哥特水墨枯树与地面排线纹理
+        this.generateDecorProps();
         
         // 生成初始生物
         this.spawnInitialCreatures();
+    }
+
+    generateDecorProps() {
+        // 确定性伪随机数（同一地图尺寸布局稳定，绝不闪烁）
+        let seed = ((Math.floor(this.width) * 73856093) ^ (Math.floor(this.height) * 19349663) ^ 0x53484953) >>> 0;
+        const rand = () => {
+            seed = (seed + 0x6D2B79F5) >>> 0;
+            let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+
+        this.decorTrees = [];
+        this.groundTufts = [];
+
+        const mainSpawn = { x: 200, y: this.height / 2 };
+        const centerSpawn = { x: this.width / 2, y: this.height / 2 };
+        const targetTrees = Math.min(34, Math.max(18, Math.round((this.width * this.height) / 145000)));
+        const maxAttempts = targetTrees * 22;
+
+        for (let attempt = 0; attempt < maxAttempts && this.decorTrees.length < targetTrees; attempt++) {
+            const x = 95 + rand() * (this.width - 190);
+            const y = 145 + rand() * (this.height - 235);
+
+            // 严格避开出生点、教程工坊中心、钟塔、碎片与全部资源节点
+            if (Utils.distance(x, y, mainSpawn.x, mainSpawn.y) < 190) continue;
+            if (Utils.distance(x, y, centerSpawn.x, centerSpawn.y) < 260) continue;
+            if (Utils.distance(x, y, this.clockTower.x, this.clockTower.y) < 240) continue;
+
+            let blocked = false;
+            for (const p of this.clockPieces) {
+                if (Utils.distance(x, y, p.x, p.y) < 130) { blocked = true; break; }
+            }
+            if (blocked) continue;
+
+            for (const node of this.resourceNodes) {
+                if (Utils.distance(x, y, node.x, node.y) < 95) { blocked = true; break; }
+            }
+            if (blocked) continue;
+
+            for (const tree of this.decorTrees) {
+                if (Utils.distance(x, y, tree.x, tree.y) < 185) { blocked = true; break; }
+            }
+            if (blocked) continue;
+
+            this.decorTrees.push({
+                x,
+                y,
+                scale: 0.72 + rand() * 0.46, // 0.72 – 1.18
+                flip: rand() < 0.5,
+                swayPhase: rand() * Math.PI * 2
+            });
+        }
+
+        // 按 y 轴从远到近排序，保持纵深层次自然
+        this.decorTrees.sort((a, b) => a.y - b.y);
+
+        // 生成手绘排线草簇与碎石小点
+        const tuftCount = Math.min(110, Math.max(60, Math.round((this.width * this.height) / 42000)));
+        for (let i = 0; i < tuftCount; i++) {
+            this.groundTufts.push({
+                x: 40 + rand() * (this.width - 80),
+                y: 40 + rand() * (this.height - 80),
+                kind: rand() < 0.58 ? 'tuft' : (rand() < 0.55 ? 'pebble' : 'hatch'),
+                scale: 0.7 + rand() * 0.65,
+                flip: rand() < 0.5 ? -1 : 1,
+                angle: (rand() - 0.5) * 0.45
+            });
+        }
     }
     
     generateResources() {
@@ -412,83 +490,128 @@ class World {
     }
     
     draw(ctx, player) {
-        // 绘制背景
+        // 绘制无缝羊皮纸地表与时段氛围层
         this.drawBackground(ctx, player);
         
-        // 绘制地面装饰
+        // 绘制枯树与手绘地面细节
         this.drawGroundDetails(ctx);
         
-        // 绘制古钟碎片位置提示
-        this.drawClockPieceHints(ctx, player);
+        // 绘制古钟碎片（非教程模式）
+        if (!this.isTutorial) {
+            this.drawClockPieceHints(ctx, player);
+        }
         
         // 绘制资源节点
         for (const node of this.resourceNodes) {
-            node.draw(ctx);
+            node.draw(ctx, player);
         }
         
         // 绘制生物
         this.creatures.draw(ctx);
         
-        // 绘制钟塔
-        this.drawClockTower(ctx, player);
+        // 绘制钟塔（教程模式绘制教程古钟）
+        if (this.isTutorial) {
+            if (this.tutorialClock && typeof this.tutorialClock.draw === 'function') {
+                this.tutorialClock.draw(ctx, player);
+            }
+        } else {
+            this.drawClockTower(ctx, player);
+        }
         
         // 绘制环境覆盖层
         this.drawEnvironmentOverlay(ctx, player);
     }
     
     drawBackground(ctx, player) {
-        const hour = this.getCurrentHour();
         const period = this.getCurrentPeriod();
-        
-        // 根据时段变化背景色
-        let bgColors;
-        switch (period) {
-            case 'day':
-                bgColors = ['#D8D2C8', '#C8C2B4', '#B4AEA0'];  // 苍白灰 → 天空已褪色
-                break;
-            case 'dusk':
-                bgColors = ['#A89080', '#907868', '#6A5848'];    // 灰橙褐 → 黄昏已攜色
-                break;
-            case 'night':
-                bgColors = ['#1E1828', '#14101E', '#0A0810'];   // 深铅蓝黑 → 将死的夜
-                break;
-        }
-        
-        // 应用情绪色彩影响
-        if (player.emotionState === 'fear') {
-            bgColors = bgColors.map(c => this.desaturateColor(c, 0.5));
-        } else if (player.emotionState === 'anxious') {
-            bgColors = bgColors.map(c => this.desaturateColor(c, 0.2));
-        }
-        
-        // 渐变背景
-        const gradient = ctx.createLinearGradient(0, 0, 0, this.height);
-        gradient.addColorStop(0, bgColors[0]);
-        gradient.addColorStop(0.5, bgColors[1]);
-        gradient.addColorStop(1, bgColors[2]);
-        
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.width, this.height);
-        
-        // 水彩晕染效果层
-        this.drawWatercolorLayer(ctx);
-        
-        // 饱和度提升效果
-        if (this.saturationBoost > 0) {
-            ctx.fillStyle = `rgba(255, 215, 0, ${this.saturationBoost * 0.1})`;
+        const turfImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('bgTurf') : null;
+
+        // 1. 世界坐标系无缝平铺手绘蘸水笔羊皮纸墨线地表
+        if (turfImg) {
+            if (this._turfPatternImg !== turfImg) {
+                this._turfPattern = ctx.createPattern(turfImg, 'repeat');
+                this._turfPatternImg = turfImg;
+            }
+            ctx.fillStyle = this._turfPattern || '#C8BFA8';
             ctx.fillRect(0, 0, this.width, this.height);
+        } else {
+            const fallbackGrad = ctx.createLinearGradient(0, 0, 0, this.height);
+            fallbackGrad.addColorStop(0, '#D2C8B2');
+            fallbackGrad.addColorStop(0.5, '#C4B9A1');
+            fallbackGrad.addColorStop(1, '#B3A78E');
+            ctx.fillStyle = fallbackGrad;
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+
+        // 2. 极克制的区域淡彩晕染（衬托草地/石地/灰雾生态区）
+        this.drawWatercolorLayer(ctx);
+
+        // 3. 昼夜时段大气罩色
+        if (period === 'day') {
+            const dayWash = ctx.createLinearGradient(0, 0, 0, this.height);
+            dayWash.addColorStop(0, 'rgba(238, 224, 192, 0.14)');
+            dayWash.addColorStop(1, 'rgba(182, 164, 134, 0.12)');
+            ctx.fillStyle = dayWash;
+            ctx.fillRect(0, 0, this.width, this.height);
+        } else if (period === 'dusk') {
+            const duskWash = ctx.createLinearGradient(0, 0, 0, this.height);
+            duskWash.addColorStop(0, 'rgba(136, 78, 38, 0.30)');
+            duskWash.addColorStop(0.55, 'rgba(102, 58, 34, 0.34)');
+            duskWash.addColorStop(1, 'rgba(58, 36, 26, 0.42)');
+            ctx.fillStyle = duskWash;
+            ctx.fillRect(0, 0, this.width, this.height);
+        } else {
+            const nightWash = ctx.createLinearGradient(0, 0, 0, this.height);
+            nightWash.addColorStop(0, 'rgba(18, 16, 28, 0.58)');
+            nightWash.addColorStop(0.5, 'rgba(13, 12, 22, 0.64)');
+            nightWash.addColorStop(1, 'rgba(9, 8, 16, 0.72)');
+            ctx.fillStyle = nightWash;
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+
+        // 4. 情绪饱和度影响（惊悸/不安时泛出铅灰墨雾）
+        if (player.emotionState === 'fear') {
+            ctx.fillStyle = 'rgba(72, 70, 76, 0.24)';
+            ctx.fillRect(0, 0, this.width, this.height);
+        } else if (player.emotionState === 'anxious') {
+            ctx.fillStyle = 'rgba(86, 80, 76, 0.12)';
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+
+        // 5. 暖阳颜料临时饱和度暖金加成
+        if (this.saturationBoost > 0) {
+            ctx.fillStyle = `rgba(238, 192, 92, ${this.saturationBoost * 0.16})`;
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+
+        // 6. 世界边界手绘墨晕暗角边框
+        const edgeSize = 110;
+        const edges = [
+            { x0: 0, y0: 0, x1: 0, y1: edgeSize, rx: 0, ry: 0, rw: this.width, rh: edgeSize },
+            { x0: 0, y0: this.height, x1: 0, y1: this.height - edgeSize, rx: 0, ry: this.height - edgeSize, rw: this.width, rh: edgeSize },
+            { x0: 0, y0: 0, x1: edgeSize, y1: 0, rx: 0, ry: 0, rw: edgeSize, rh: this.height },
+            { x0: this.width, y0: 0, x1: this.width - edgeSize, y1: 0, rx: this.width - edgeSize, ry: 0, rw: edgeSize, rh: this.height }
+        ];
+        for (const e of edges) {
+            const g = ctx.createLinearGradient(e.x0, e.y0, e.x1, e.y1);
+            g.addColorStop(0, 'rgba(18, 14, 11, 0.56)');
+            g.addColorStop(0.55, 'rgba(24, 18, 14, 0.16)');
+            g.addColorStop(1, 'rgba(24, 18, 14, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(e.rx, e.ry, e.rw, e.rh);
         }
     }
     
     drawWatercolorLayer(ctx) {
-        // 模拟水彩晕染的不规则斑块
-        ctx.globalAlpha = 0.1;
+        // 模拟老羊皮纸上的淡彩地形晕斑
+        ctx.save();
+        ctx.globalAlpha = 0.08;
         
         const patches = [
-            { x: 100, y: 100, r: 150, color: '#708238' },
-            { x: this.width - 150, y: 200, r: 120, color: '#C2452D' },
-            { x: this.width / 2, y: this.height - 150, r: 180, color: '#C4A35A' },
-            { x: 200, y: this.height / 2, r: 100, color: '#4A7FBF' }
+            { x: 240, y: this.height * 0.72, r: 240, color: '#6E7A3E' },
+            { x: this.width - 240, y: 260, r: 220, color: '#8A4834' },
+            { x: this.width * 0.52, y: this.height - 200, r: 260, color: '#B5944E' },
+            { x: 280, y: 260, r: 200, color: '#4B6988' }
         ];
         
         for (const patch of patches) {
@@ -497,8 +620,8 @@ class World {
                 patch.x, patch.y, patch.r
             );
             const rgb = Utils.hexToRgb(patch.color);
-            gradient.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`);
-            gradient.addColorStop(0.7, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.1)`);
+            gradient.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.55)`);
+            gradient.addColorStop(0.65, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`);
             gradient.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
             
             ctx.fillStyle = gradient;
@@ -507,61 +630,152 @@ class World {
             ctx.fill();
         }
         
-        ctx.globalAlpha = 1;
+        ctx.restore();
     }
     
     drawGroundDetails(ctx) {
-        // 手绘线稿风格的地面纹理
-        ctx.strokeStyle = 'rgba(139, 115, 85, 0.2)';
-        ctx.lineWidth = 1;
-        
-        // 随机草丛线条
-        for (let i = 0; i < 50; i++) {
-            const x = (i * 47) % this.width;
-            const y = this.height - 50 - (i * 23) % 100;
-            
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.quadraticCurveTo(x + 5, y - 15, x + 2, y - 25);
-            ctx.stroke();
+        // 1. 手绘蘸水笔排线草丛与碎石纹理
+        ctx.save();
+        ctx.strokeStyle = 'rgba(38, 30, 22, 0.28)';
+        ctx.fillStyle = 'rgba(42, 34, 26, 0.18)';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 1.2;
+
+        for (const item of this.groundTufts) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            ctx.rotate(item.angle);
+            ctx.scale(item.flip * item.scale, item.scale);
+
+            if (item.kind === 'tuft') {
+                ctx.beginPath();
+                ctx.moveTo(-4, 0);
+                ctx.quadraticCurveTo(-7, -8, -9, -13);
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(1, -9, 3, -15);
+                ctx.moveTo(4, 0);
+                ctx.quadraticCurveTo(7, -6, 10, -10);
+                ctx.stroke();
+            } else if (item.kind === 'pebble') {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 5.5, 3, 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(7.5, 2.5, 2.6, 1.5, -0.2, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // 交叉排线笔触
+                ctx.beginPath();
+                ctx.moveTo(-9, -2); ctx.lineTo(7, 3);
+                ctx.moveTo(-6, 3);  ctx.lineTo(9, -1);
+                ctx.moveTo(-3, 5);  ctx.lineTo(5, 1);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+        ctx.restore();
+
+        // 2. 确定性分布的手绘蘸水笔扭曲枯树（prop-dead-tree.png）
+        const treeImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('deadTree') : null;
+        if (treeImg && this.decorTrees.length > 0) {
+            const tSec = Date.now() / 1000;
+            for (const tree of this.decorTrees) {
+                const drawH = 172 * tree.scale;
+                const drawW = drawH * (treeImg.naturalWidth / treeImg.naturalHeight);
+                const sway = Math.sin(tSec * 0.85 + tree.swayPhase) * 0.016;
+
+                ctx.save();
+                ctx.translate(tree.x, tree.y);
+
+                // 树根接地墨影
+                ctx.fillStyle = 'rgba(18, 13, 10, 0.28)';
+                ctx.beginPath();
+                ctx.ellipse(0, 3, drawW * 0.35, drawW * 0.11, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 以树根为轴心轻摇 + 水平镜像变化
+                ctx.rotate(sway);
+                if (tree.flip) ctx.scale(-1, 1);
+                ctx.drawImage(treeImg, -drawW / 2, -drawH + 6, drawW, drawH);
+
+                ctx.restore();
+            }
         }
     }
     
     drawClockPieceHints(ctx, player) {
+        const gearImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('clockGear') : null;
+        const tSec = Date.now() / 1000;
+
         for (const piece of this.clockPieces) {
             if (piece.found) continue;
             
             const dist = player.distanceTo(piece.x, piece.y);
-            
-            // 近距离时显示光晕
-            if (dist < 200) {
-                const alpha = 0.3 * (1 - dist / 200);
-                
-                const gradient = ctx.createRadialGradient(
-                    piece.x, piece.y, 0,
-                    piece.x, piece.y, 40
-                );
-                gradient.addColorStop(0, `rgba(255, 215, 0, ${alpha})`);
-                gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
-                
-                ctx.fillStyle = gradient;
+            if (dist >= 440) continue;
+
+            // 越接近越清晰；220px 内完全显现并伴随古铜脉动光晕
+            const proximity = Utils.clamp(1 - (dist - 160) / 280, 0.22, 1);
+            const nearFactor = dist < 240 ? Utils.clamp(1 - dist / 240, 0, 1) : 0;
+            const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.6 + piece.x * 0.01);
+
+            ctx.save();
+            ctx.translate(piece.x, piece.y);
+
+            // 遗物微光（接近时浮现古铜金辉）
+            const haloR = 30 + nearFactor * 26 + pulse * 6;
+            const haloAlpha = (0.14 + nearFactor * 0.34) * (0.75 + pulse * 0.25);
+            const gradient = ctx.createRadialGradient(0, 0, 2, 0, 0, haloR);
+            gradient.addColorStop(0, `rgba(236, 198, 110, ${haloAlpha})`);
+            gradient.addColorStop(0.55, `rgba(194, 148, 66, ${haloAlpha * 0.42})`);
+            gradient.addColorStop(1, 'rgba(194, 148, 66, 0)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (gearImg) {
+                const drawH = 44;
+                const drawW = drawH * (gearImg.naturalWidth / gearImg.naturalHeight);
+                const bobY = Math.sin(tSec * 2.1 + piece.x) * 2.5;
+                const rot = Math.sin(tSec * 1.1 + piece.y) * 0.14;
+
+                // 地面软阴影
+                ctx.fillStyle = `rgba(18, 13, 10, ${0.30 * proximity})`;
                 ctx.beginPath();
-                ctx.arc(piece.x, piece.y, 40, 0, Math.PI * 2);
+                ctx.ellipse(0, 17, 18, 6, 0, 0, Math.PI * 2);
                 ctx.fill();
-                
-                // 齿轮图标
+
                 ctx.save();
-                ctx.translate(piece.x, piece.y);
-                ctx.rotate(Date.now() / 1000);
-                
+                ctx.globalAlpha = proximity;
+                ctx.translate(0, bobY);
+                ctx.rotate(rot);
+                ctx.drawImage(gearImg, -drawW / 2, -drawH / 2, drawW, drawH);
+                ctx.restore();
+
+                // 靠近时微弱金色星芒点缀
+                if (nearFactor > 0.1) {
+                    ctx.save();
+                    ctx.globalAlpha = nearFactor * (0.45 + pulse * 0.45);
+                    ctx.fillStyle = '#F7DF9B';
+                    for (let i = 0; i < 3; i++) {
+                        const a = tSec * 1.3 + i * (Math.PI * 2 / 3);
+                        const sx = Math.cos(a) * 24;
+                        const sy = Math.sin(a) * 16 - 4;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            } else if (dist < 220) {
+                const alpha = 0.35 * (1 - dist / 220);
+                ctx.rotate(tSec);
                 ctx.strokeStyle = `rgba(196, 163, 90, ${alpha * 2})`;
                 ctx.lineWidth = 2;
-                
-                // 简单齿轮
                 ctx.beginPath();
                 ctx.arc(0, 0, 15, 0, Math.PI * 2);
                 ctx.stroke();
-                
                 for (let i = 0; i < 8; i++) {
                     const angle = (i / 8) * Math.PI * 2;
                     ctx.beginPath();
@@ -569,9 +783,9 @@ class World {
                     ctx.lineTo(Math.cos(angle) * 20, Math.sin(angle) * 20);
                     ctx.stroke();
                 }
-                
-                ctx.restore();
             }
+
+            ctx.restore();
         }
     }
     
@@ -584,105 +798,108 @@ class World {
         ctx.translate(x, y);
 
         if (towerImg) {
-            const drawW = 136;
-            const drawH = drawW * (towerImg.naturalHeight / towerImg.naturalWidth); // ~393px
+            // 宏伟比例：与 102px 林渡形成约 3.8:1 的手绘地标压迫感
+            const drawW = 168;
+            const drawH = drawW * (towerImg.naturalHeight / towerImg.naturalWidth); // ~386px
             const drawX = -drawW / 2;
-            const drawY = 92 - drawH; // 塔基稳落在 y + 92
+            const drawY = 96 - drawH; // 塔基稳落在 y + 96
 
-            // 钟盘中心实测坐标（landmark-clocktower.png 194x560 中心铆钉位于 (70.8, 280.5) => (0.365w, 0.501h)）
-            const dialX = drawX + drawW * 0.365;
-            const dialY = drawY + drawH * 0.501;
+            // 右侧墙面表盘实测中心（landmark-clocktower.png 244x560 → (0.6397, 0.4432)）
+            const dialX = drawX + drawW * 0.6397;
+            const dialY = drawY + drawH * 0.4432;
 
-            // 地面阴影
-            ctx.fillStyle = 'rgba(12, 8, 22, 0.34)';
+            // 地面厚重墨迹投影
+            ctx.fillStyle = 'rgba(18, 13, 10, 0.38)';
             ctx.beginPath();
-            ctx.ellipse(0, 86, 62, 20, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 88, 76, 24, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 柔和金色雾光（随修复进度 0→3 逐渐明亮）
+            // 柔和古铜雾光（随修复进度 0→3 逐渐温暖明亮）
             const tSec = Date.now() / 1000;
             const repairLevel = Math.max(0, Math.min(3, player.clockOilUsed || 0));
-            const pulse = 1 + Math.sin(tSec * 1.6) * 0.08;
-            const mistR = (88 + repairLevel * 28) * pulse;
-            const mistAlpha = 0.14 + repairLevel * 0.13;
-            const mistGrad = ctx.createRadialGradient(dialX, dialY, 10, dialX, dialY, mistR);
-            mistGrad.addColorStop(0, `rgba(244, 214, 130, ${mistAlpha})`);
-            mistGrad.addColorStop(0.55, `rgba(196, 163, 90, ${mistAlpha * 0.42})`);
-            mistGrad.addColorStop(1, 'rgba(196, 163, 90, 0)');
+            const pulse = 1 + Math.sin(tSec * 1.5) * 0.06;
+            const mistR = (84 + repairLevel * 28) * pulse;
+            const mistAlpha = 0.10 + repairLevel * 0.11;
+            const mistGrad = ctx.createRadialGradient(dialX, dialY, 8, dialX, dialY, mistR);
+            mistGrad.addColorStop(0, `rgba(238, 204, 124, ${mistAlpha})`);
+            mistGrad.addColorStop(0.55, `rgba(188, 146, 72, ${mistAlpha * 0.38})`);
+            mistGrad.addColorStop(1, 'rgba(188, 146, 72, 0)');
             ctx.fillStyle = mistGrad;
             ctx.beginPath();
             ctx.arc(dialX, dialY, mistR, 0, Math.PI * 2);
             ctx.fill();
 
-            // 手绘残破哥特古钟塔
+            // 手绘蘸水笔哥特水墨歪斜古钟塔
             ctx.drawImage(towerImg, drawX, drawY, drawW, drawH);
 
-            // 修复后钟面暖金微光
+            // 修复后表盘内暖烛光晕
             if (repairLevel > 0) {
-                const faceGlow = ctx.createRadialGradient(dialX, dialY, 2, dialX, dialY, 24);
-                faceGlow.addColorStop(0, `rgba(255, 232, 155, ${0.18 + repairLevel * 0.1})`);
-                faceGlow.addColorStop(1, 'rgba(255, 220, 120, 0)');
+                const faceGlow = ctx.createRadialGradient(dialX, dialY, 2, dialX, dialY, drawW * 0.21);
+                faceGlow.addColorStop(0, `rgba(248, 224, 156, ${0.18 + repairLevel * 0.09})`);
+                faceGlow.addColorStop(1, 'rgba(235, 194, 102, 0)');
                 ctx.fillStyle = faceGlow;
                 ctx.beginPath();
-                ctx.arc(dialX, dialY, 24, 0, Math.PI * 2);
+                ctx.arc(dialX, dialY, drawW * 0.21, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // 实时动态黄铜时针 & 分针（含等距斜视投影，精准贴合罗马数字表盘）
+            // 右侧墙面等距透视动态锻铁指针（minute: 0.19*drawW, hour: 0.13*drawW）
             const repairFrac = repairLevel / 3;
             const liveSpin = repairLevel > 0
                 ? tSec * (0.28 * repairLevel)
-                : Math.sin(tSec * 2.1) * 0.045;
+                : Math.sin(tSec * 2.1) * 0.05;
             const hourAngle = repairFrac * Math.PI * 2 - Math.PI / 2 + liveSpin * 0.16;
             const minuteAngle = repairFrac * Math.PI * 2 * 3 - Math.PI / 2 + liveSpin;
 
-            const handPt = (angle, len) => {
-                const dx = Math.cos(angle) * len * 0.88;
-                const dy = Math.sin(angle) * len + dx * 0.18;
+            const handPt = (a, L) => {
+                const dx = Math.cos(a) * L * 0.86;
+                const dy = Math.sin(a) * L - dx * 0.16;
                 return { x: dialX + dx, y: dialY + dy };
             };
 
-            const hourTip = handPt(hourAngle, drawW * 0.082);
-            const minTip  = handPt(minuteAngle, drawW * 0.122);
+            const hourTip = handPt(hourAngle, drawW * 0.13);
+            const minTip  = handPt(minuteAngle, drawW * 0.19);
+            const hourTail = handPt(hourAngle + Math.PI, drawW * 0.03);
+            const minTail  = handPt(minuteAngle + Math.PI, drawW * 0.04);
 
             ctx.lineCap = 'round';
 
-            // 指针微阴影
-            ctx.strokeStyle = 'rgba(28, 18, 10, 0.55)';
-            ctx.lineWidth = 3.2;
+            // 指针表盘落影
+            ctx.strokeStyle = 'rgba(26, 19, 13, 0.36)';
+            ctx.lineWidth = 4.2;
             ctx.beginPath();
-            ctx.moveTo(dialX + 0.8, dialY + 1);
-            ctx.lineTo(hourTip.x + 0.8, hourTip.y + 1);
+            ctx.moveTo(hourTail.x + 1.1, hourTail.y + 1.4);
+            ctx.lineTo(hourTip.x + 1.1, hourTip.y + 1.4);
             ctx.stroke();
 
-            ctx.lineWidth = 2.2;
+            ctx.lineWidth = 3.0;
             ctx.beginPath();
-            ctx.moveTo(dialX + 0.8, dialY + 1);
-            ctx.lineTo(minTip.x + 0.8, minTip.y + 1);
+            ctx.moveTo(minTail.x + 1.1, minTail.y + 1.4);
+            ctx.lineTo(minTip.x + 1.1, minTip.y + 1.4);
             ctx.stroke();
 
-            // 时针（古铜金）
-            ctx.strokeStyle = '#3B2814';
+            // 锻铁时针（深黑铁廓 + 暗棕金属脊）
+            ctx.strokeStyle = '#17120F';
+            ctx.lineWidth = 4.0;
+            ctx.beginPath();
+            ctx.moveTo(hourTail.x, hourTail.y);
+            ctx.lineTo(hourTip.x, hourTip.y);
+            ctx.stroke();
+            ctx.strokeStyle = '#4B3E33';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(dialX, dialY);
+            ctx.lineTo(hourTip.x, hourTip.y);
+            ctx.stroke();
+
+            // 锻铁分针
+            ctx.strokeStyle = '#17120F';
             ctx.lineWidth = 2.8;
             ctx.beginPath();
-            ctx.moveTo(dialX, dialY);
-            ctx.lineTo(hourTip.x, hourTip.y);
-            ctx.stroke();
-            ctx.strokeStyle = '#DFC078';
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.moveTo(dialX, dialY);
-            ctx.lineTo(hourTip.x, hourTip.y);
-            ctx.stroke();
-
-            // 分针（精锻黄铜）
-            ctx.strokeStyle = '#2E1E10';
-            ctx.lineWidth = 2.1;
-            ctx.beginPath();
-            ctx.moveTo(dialX, dialY);
+            ctx.moveTo(minTail.x, minTail.y);
             ctx.lineTo(minTip.x, minTip.y);
             ctx.stroke();
-            ctx.strokeStyle = '#F0D58A';
+            ctx.strokeStyle = '#625243';
             ctx.lineWidth = 1.0;
             ctx.beginPath();
             ctx.moveTo(dialX, dialY);
@@ -690,59 +907,83 @@ class World {
             ctx.stroke();
 
             // 中心黄铜轴钉
-            ctx.fillStyle = '#3B2814';
+            ctx.fillStyle = '#18120D';
             ctx.beginPath();
-            ctx.arc(dialX, dialY, 3.0, 0, Math.PI * 2);
+            ctx.arc(dialX, dialY, 4.2, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#F5DE9A';
+            ctx.fillStyle = '#CFA24E';
             ctx.beginPath();
-            ctx.arc(dialX, dialY, 1.8, 0, Math.PI * 2);
+            ctx.arc(dialX, dialY, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#F7E5B4';
+            ctx.beginPath();
+            ctx.arc(dialX - 0.8, dialY - 0.8, 0.9, 0, Math.PI * 2);
             ctx.fill();
 
-            // 塔基下方鎏金修复进度胶囊
-            const pillW = 74;
-            const pillH = 22;
+            // 塔基下方炭墨羊皮纸修复进度牌
+            const pillW = 78;
+            const pillH = 24;
             const pillX = -pillW / 2;
-            const pillY = 98;
-            const pr = 11;
+            const pillY = 102;
+            const pr = 6;
 
+            ctx.fillStyle = 'rgba(14, 10, 8, 0.55)';
             ctx.beginPath();
-            ctx.moveTo(pillX + pr, pillY);
-            ctx.lineTo(pillX + pillW - pr, pillY);
-            ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pr);
-            ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pr, pillY + pillH);
-            ctx.lineTo(pillX + pr, pillY + pillH);
-            ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pr);
-            ctx.quadraticCurveTo(pillX, pillY, pillX + pr, pillY);
-            ctx.closePath();
-
-            ctx.fillStyle = 'rgba(18, 13, 29, 0.86)';
+            ctx.roundRect(pillX + 2, pillY + 2.5, pillW, pillH, pr);
             ctx.fill();
-            ctx.strokeStyle = repairLevel > 0 ? '#E8CA7E' : 'rgba(223, 192, 120, 0.55)';
-            ctx.lineWidth = 1.4;
+
+            ctx.fillStyle = '#201914';
+            ctx.beginPath();
+            ctx.roundRect(pillX, pillY, pillW, pillH, pr);
+            ctx.fill();
+            ctx.strokeStyle = repairLevel > 0 ? '#D9B15F' : '#8F7343';
+            ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // 3 枚齿轮进度圆点 + 数值
             for (let i = 0; i < 3; i++) {
                 const dotX = pillX + 14 + i * 10;
                 const dotY = pillY + pillH / 2;
                 ctx.beginPath();
                 ctx.arc(dotX, dotY, 3.2, 0, Math.PI * 2);
                 if (i < repairLevel) {
-                    ctx.fillStyle = '#F4D272';
+                    ctx.fillStyle = '#E5BE67';
                     ctx.fill();
                 } else {
-                    ctx.strokeStyle = 'rgba(223, 192, 120, 0.6)';
-                    ctx.lineWidth = 1.1;
+                    ctx.strokeStyle = 'rgba(217, 177, 95, 0.55)';
+                    ctx.lineWidth = 1.2;
                     ctx.stroke();
                 }
             }
 
-            ctx.fillStyle = repairLevel > 0 ? '#F6DE95' : '#D9C598';
-            ctx.font = 'bold 12px "ZCOOL XiaoWei", serif';
+            ctx.fillStyle = repairLevel > 0 ? '#F3DFAA' : '#D5C29A';
+            ctx.font = 'bold 12px "ZCOOL XiaoWei", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif';
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
             ctx.fillText(`${repairLevel}/3`, pillX + pillW - 10, pillY + pillH / 2 + 0.5);
+
+            // 玩家靠近时显示手绘羊皮纸交互提示
+            if (player && player.distanceTo(x, y) < 95) {
+                const label = `E 修复古钟 (${repairLevel}/3)`;
+                const tw = ctx.measureText(label).width;
+                const bw = tw + 20;
+                const bh = 24;
+                const bx = -bw / 2;
+                const by = 132;
+                ctx.fillStyle = 'rgba(14, 10, 8, 0.55)';
+                ctx.beginPath();
+                ctx.roundRect(bx + 2, by + 2.5, bw, bh, 6);
+                ctx.fill();
+                ctx.fillStyle = '#EFE2C4';
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#1E1612';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                ctx.fillStyle = '#201712';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, 0, by + bh / 2 + 0.5);
+            }
 
             ctx.restore();
             return;

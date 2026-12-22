@@ -1,6 +1,7 @@
 游戏设计大纲.md
 *.md
 windsurf_deployment.yaml
+.DS_Store
 
 # 重复备份文件
 *(*).html

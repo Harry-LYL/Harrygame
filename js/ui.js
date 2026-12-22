@@ -89,11 +89,18 @@ class UI {
         });
     }
 
-    _getItemIconSvg(itemId, fallbackColor) {
+    _getItemIconHtml(itemId, fallbackColor) {
+        if (typeof GameAssets !== 'undefined' && typeof GameAssets.getItemIconHtml === 'function') {
+            return GameAssets.getItemIconHtml(itemId, fallbackColor);
+        }
         if (typeof GameAssets !== 'undefined' && typeof GameAssets.getItemIconSvg === 'function') {
             return GameAssets.getItemIconSvg(itemId, fallbackColor);
         }
         return '';
+    }
+
+    _getItemIconSvg(itemId, fallbackColor) {
+        return this._getItemIconHtml(itemId, fallbackColor);
     }
     
     bindEvents() {
@@ -300,10 +307,10 @@ class UI {
 
         if (weapon) {
             slot.classList.add('has-item');
-            const svg = this._getItemIconSvg(weapon.id, weapon.color || '#1A1A2E');
-            if (svg) {
+            const iconHtml = this._getItemIconHtml(weapon.id, weapon.color || '#1A1A2E');
+            if (iconHtml) {
                 icon.style.background = 'transparent';
-                icon.innerHTML = svg;
+                icon.innerHTML = iconHtml;
             } else {
                 icon.innerHTML = '';
                 icon.style.background = weapon.color || '#1A1A2E';
@@ -456,9 +463,9 @@ class UI {
                 
                 const icon = document.createElement('div');
                 icon.className = 'item-icon';
-                const svg = this._getItemIconSvg(item.id, item.color);
-                if (svg) {
-                    icon.innerHTML = svg;
+                const iconHtml = this._getItemIconHtml(item.id, item.color);
+                if (iconHtml) {
+                    icon.innerHTML = iconHtml;
                 } else {
                     icon.style.backgroundColor = item.color;
                 }
@@ -582,9 +589,9 @@ class UI {
             el.dataset.itemId = item.id;
             el.dataset.count = available;
             el.draggable = true;
-            const iconSvg = this._getItemIconSvg(item.id, item.color);
+            const iconHtml = this._getItemIconHtml(item.id, item.color);
             el.innerHTML = `
-                <div class="ci-icon"${iconSvg ? '' : ` style="background-color:${item.color}"`}>${iconSvg}</div>
+                <div class="ci-icon"${iconHtml ? '' : ` style="background-color:${item.color}"`}>${iconHtml}</div>
                 <span class="ci-count">${available}</span>
                 <span class="ci-name">${item.name}</span>
             `;
@@ -719,8 +726,8 @@ class UI {
             const data = this.craftSlotData[i];
             if (data.itemId) {
                 const color = this._getItemColor(data.itemId);
-                const iconSvg = this._getItemIconSvg(data.itemId, color);
-                el.innerHTML = `<div class="cs-icon"${iconSvg ? '' : ` style="background:${color}"`}>${iconSvg}</div><span class="cs-count">×${data.count}</span>`;
+                const iconHtml = this._getItemIconHtml(data.itemId, color);
+                el.innerHTML = `<div class="cs-icon"${iconHtml ? '' : ` style="background:${color}"`}>${iconHtml}</div><span class="cs-count">×${data.count}</span>`;
                 el.classList.add('filled');
                 el.title = `${this.getItemName(data.itemId)} ×${data.count}（点击移除）`;
             } else {
@@ -776,9 +783,9 @@ class UI {
 
         if (matched) {
             preview.className = '';
-            const iconSvg = this._getItemIconSvg(matched.id, matched.color);
+            const iconHtml = this._getItemIconHtml(matched.id, matched.color);
             preview.innerHTML = `
-                <div class="cp-icon"${iconSvg ? '' : ` style="background:${matched.color}"`}>${iconSvg}</div>
+                <div class="cp-icon"${iconHtml ? '' : ` style="background:${matched.color}"`}>${iconHtml}</div>
                 <span>→ <strong>${matched.name}</strong></span>
             `;
             btn.disabled = false;
@@ -870,10 +877,9 @@ class UI {
 
         // 显示结果动画 + 闪光
         this.elements.craftResult.classList.add('success');
-        const resultSvg = this._getItemIconSvg(recipe.id, recipe.color)
-            .replace('<svg ', '<svg style="width:48px;height:48px;display:block;" ');
+        const resultIconHtml = this._getItemIconHtml(recipe.id, recipe.color);
         this.elements.craftResult.innerHTML = `
-            <div class="item-icon" style="${resultSvg ? '' : `background-color:${recipe.color};`}width:52px;height:52px;margin:0 auto;">${resultSvg}</div>
+            <div class="item-icon" style="${resultIconHtml ? '' : `background-color:${recipe.color};`}width:54px;height:54px;margin:0 auto;">${resultIconHtml}</div>
             <p>${recipe.name}</p>
         `;
         setTimeout(() => {
@@ -943,9 +949,9 @@ class UI {
             return `${this.getItemName(ing.item)}×${ing.count}`;
         }).join(' + ');
 
-        const recipeSvg = this._getItemIconSvg(recipe.id, recipe.color);
+        const recipeIconHtml = this._getItemIconHtml(recipe.id, recipe.color);
         recipeDiv.innerHTML = `
-            <div class="item-icon"${recipeSvg ? '' : ` style="background-color:${recipe.color};width:30px;height:30px;border-radius:50%;"`}>${recipeSvg}</div>
+            <div class="item-icon"${recipeIconHtml ? '' : ` style="background-color:${recipe.color};width:30px;height:30px;border-radius:50%;"`}>${recipeIconHtml}</div>
             <div>
                 <strong>${recipe.name}</strong><br>
                 <small>${ingredientText}</small>
@@ -993,6 +999,11 @@ class UI {
                 if (TutorialCraftedItems[key].id === itemId) return TutorialCraftedItems[key].color;
             }
         }
+        if (typeof TutorialResources !== 'undefined') {
+            for (const key in TutorialResources) {
+                if (TutorialResources[key].id === itemId) return TutorialResources[key].color;
+            }
+        }
         return '#888';
     }
 
@@ -1006,6 +1017,11 @@ class UI {
         if (typeof TutorialCraftedItems !== 'undefined') {
             for (const key in TutorialCraftedItems) {
                 if (TutorialCraftedItems[key].id === itemId) return TutorialCraftedItems[key].name;
+            }
+        }
+        if (typeof TutorialResources !== 'undefined') {
+            for (const key in TutorialResources) {
+                if (TutorialResources[key].id === itemId) return TutorialResources[key].name;
             }
         }
         return itemId;
@@ -1296,12 +1312,12 @@ class UI {
             ctx.ellipse(0, drawH * 0.48, drawW * 0.34, 6, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 胜利：金色与三原色水彩柔光光环
+            // 胜利：古羊皮纸暖金柔光光环
             if (!isDeath) {
                 const haloR = drawH * 0.62 + Math.sin(t * 1.5) * 6;
                 const halo = ctx.createRadialGradient(0, -4, 8, 0, -4, haloR);
                 halo.addColorStop(0, 'rgba(244, 214, 130, 0.34)');
-                halo.addColorStop(0.55, 'rgba(160, 102, 224, 0.14)');
+                halo.addColorStop(0.55, 'rgba(196, 154, 78, 0.16)');
                 halo.addColorStop(1, 'rgba(196, 163, 90, 0)');
                 ctx.fillStyle = halo;
                 ctx.beginPath();

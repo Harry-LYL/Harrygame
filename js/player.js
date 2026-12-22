@@ -465,24 +465,28 @@ class Player {
         const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get('linduSprite') : null;
 
         if (sprite) {
-            // 阴影（贴合手绘靴底）
-            ctx.fillStyle = 'rgba(12, 8, 22, 0.28)';
+            const groundY = this.radius + 8;
+
+            // 柔和墨迹接地椭圆阴影（贴合手绘细腿靴底）
+            ctx.fillStyle = 'rgba(18, 13, 10, 0.34)';
             ctx.beginPath();
-            ctx.ellipse(0, this.radius + 9, this.radius * 0.95, this.radius * 0.34, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, groundY, 18.5, 6.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            const drawH = 82;
+            // 严格保持手绘蘸水笔哥特水墨修长比例（209×420 → ~50.8×102px）
+            const drawH = 102;
             const drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
 
-            // 呼吸与步伐挤压拉伸 + 轻度步伐倾斜
+            // 手绘哥特水墨轻快小跳步态 + 呼吸挤压拉伸 + 步伐倾角
+            const hopY = this.isMoving ? -Math.abs(Math.sin(this.walkCycle)) * 4.5 : 0;
             const breathe = Math.sin(this.animPhase * 1.1);
             const scaleX = this.isMoving
-                ? 1 + Math.sin(this.walkCycle * 2) * 0.035
-                : 1 + breathe * 0.018;
+                ? 1 + Math.sin(this.walkCycle * 2) * 0.032
+                : 1 + breathe * 0.015;
             const scaleY = this.isMoving
-                ? 1 - Math.sin(this.walkCycle * 2) * 0.035
-                : 1 - breathe * 0.018;
-            const strideTilt = this.isMoving ? Math.sin(this.walkCycle) * 0.07 : 0;
+                ? 1 - Math.sin(this.walkCycle * 2) * 0.032
+                : 1 - breathe * 0.015;
+            const strideTilt = this.isMoving ? Math.sin(this.walkCycle) * 0.08 : 0;
 
             // 攻击前探与挥击倾角
             let lungeX = 0;
@@ -494,14 +498,15 @@ class Player {
                 lungeTilt = thrust * 0.14;
             }
 
+            // 以鞋底为锚点略向左偏移，抵消左下方墨笔长杖重心偏移，确保靴底稳稳落在墨影中央
             ctx.save();
-            ctx.translate(lungeX, walkBob - 6);
+            ctx.translate(lungeX, groundY + hopY);
             ctx.rotate(strideTilt + lungeTilt);
             ctx.scale(scaleX, scaleY);
-            ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.drawImage(sprite, -drawW * 0.56, -drawH + 2, drawW, drawH);
             ctx.restore();
 
-            // 攻击时叠加紫金/绯红墨笔斩击弧效
+            // 攻击时叠加手绘蘸水笔炭墨 × 朱砂干笔挥斩弧效
             if (this.attackCooldown > 0) {
                 this.drawAttackArc(ctx, armSwing);
             }
@@ -540,60 +545,76 @@ class Player {
         if (arcAlpha <= 0.02) return;
 
         const totalAngle = armSwing * 0.6 + this.brushAngle;
-        const arcRadius = 38;
-        const startA = totalAngle - Math.PI / 2 - 0.15;
-        const endA   = totalAngle - Math.PI / 2 + Math.PI * 0.88;
+        const arcRadius = 40;
+        const startA = totalAngle - Math.PI / 2 - 0.16;
+        const endA   = totalAngle - Math.PI / 2 + Math.PI * 0.86;
 
         ctx.save();
-        ctx.translate(16, -2);
+        ctx.translate(18, -12);
 
-        // 外层紫晶发光弧
+        // 1. 主干炭墨粗扫笔触（#1A1424，无霓虹光晕）
         ctx.save();
-        ctx.globalAlpha = arcAlpha * 0.52;
-        ctx.strokeStyle = '#9B30D0';
-        ctx.lineWidth = 11;
+        ctx.globalAlpha = arcAlpha * 0.88;
+        ctx.strokeStyle = '#1A1424';
+        ctx.lineWidth = 9.5;
         ctx.lineCap = 'round';
-        ctx.shadowColor = '#C060FF';
-        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.arc(0, 0, arcRadius, startA, endA);
         ctx.stroke();
 
-        // 中层亮紫水彩笔触
-        ctx.globalAlpha = arcAlpha * 0.78;
-        ctx.strokeStyle = '#D48CFF';
-        ctx.lineWidth = 4.5;
-        ctx.shadowBlur = 10;
+        // 2. 外沿枯笔飞白细线（蘸水笔干扫质感）
+        ctx.globalAlpha = arcAlpha * 0.58;
+        ctx.strokeStyle = '#1A1424';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([12, 5, 6, 4]);
         ctx.beginPath();
-        ctx.arc(0, 0, arcRadius, startA + 0.08, endA);
+        ctx.arc(0, 0, arcRadius + 5.2, startA + 0.08, endA - 0.04);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, arcRadius - 5.4, startA + 0.14, endA - 0.08);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 3. 朱砂暗红干笔抹痕（#9A3328）
+        ctx.globalAlpha = arcAlpha * 0.86;
+        ctx.strokeStyle = '#9A3328';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, arcRadius - 1.2, startA + 0.10, endA);
         ctx.stroke();
 
-        // 内层绯红墨锋线
-        ctx.globalAlpha = arcAlpha * 0.92;
-        ctx.strokeStyle = '#D41B4A';
-        ctx.lineWidth = 2.2;
-        ctx.shadowColor = '#FF4070';
-        ctx.shadowBlur = 8;
+        // 4. 笔锋内侧枯焦暗痕
+        ctx.globalAlpha = arcAlpha * 0.65;
+        ctx.strokeStyle = '#2B1F1B';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(0, 0, arcRadius - 2, startA + 0.12, endA);
+        ctx.arc(0, 0, arcRadius - 3.0, startA + 0.18, endA + 0.03);
         ctx.stroke();
         ctx.restore();
 
-        // 弧尾飞散紫红墨滴
-        if (attackP < 0.65) {
+        // 5. 弧尾飞溅炭墨与朱砂小墨滴
+        if (attackP < 0.72) {
             const tipX = Math.cos(endA) * arcRadius;
             const tipY = Math.sin(endA) * arcRadius;
-            for (let i = 0; i < 4; i++) {
-                const spread = (i - 1.5) * 4.5;
+            const drops = [
+                { d: 4,  off: -6, rx: 2.8, ry: 1.5, col: '#1A1424' },
+                { d: 10, off:  3, rx: 2.2, ry: 1.3, col: '#9A3328' },
+                { d: 15, off: -3, rx: 1.6, ry: 1.1, col: '#1A1424' },
+                { d: 8,  off:  9, rx: 1.9, ry: 1.2, col: '#9A3328' },
+                { d: 19, off:  5, rx: 1.3, ry: 1.0, col: '#1A1424' }
+            ];
+            for (let i = 0; i < drops.length; i++) {
+                const dp = drops[i];
+                const tanA = endA + Math.PI / 2;
+                const dx = Math.cos(tanA) * dp.d + Math.cos(endA) * dp.off;
+                const dy = Math.sin(tanA) * dp.d + Math.sin(endA) * dp.off;
                 ctx.save();
-                ctx.globalAlpha = arcAlpha * (0.55 + (i % 2) * 0.3);
-                ctx.fillStyle = i % 2 === 0 ? '#A84CE8' : '#D41B4A';
+                ctx.globalAlpha = arcAlpha * (0.72 - i * 0.08);
+                ctx.translate(tipX + dx, tipY + dy);
+                ctx.rotate(tanA);
+                ctx.fillStyle = dp.col;
                 ctx.beginPath();
-                ctx.arc(
-                    tipX + Math.cos(endA + 0.5) * spread + Utils.random(-4, 4),
-                    tipY + Math.sin(endA + 0.5) * spread + Utils.random(-4, 4),
-                    1.6 + (i % 3) * 0.8, 0, Math.PI * 2
-                );
+                ctx.ellipse(0, 0, dp.rx, dp.ry, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
@@ -879,23 +900,20 @@ class Player {
             const startA = totalAngle - Math.PI / 2 + 0.1;
             const endA   = totalAngle - Math.PI / 2 + Math.PI * 0.9;
             
-            // 外层紫色发光弧
+            // 外层炭墨干扫弧
             ctx.save();
-            ctx.globalAlpha = arcAlpha * 0.5;
-            ctx.strokeStyle = '#9B30D0';
-            ctx.lineWidth = 10;
+            ctx.globalAlpha = arcAlpha * 0.82;
+            ctx.strokeStyle = '#1A1424';
+            ctx.lineWidth = 9;
             ctx.lineCap = 'round';
-            ctx.shadowColor = '#C060FF';
-            ctx.shadowBlur = 18;
             ctx.beginPath();
             ctx.arc(0, 0, arcRadius, startA, endA);
             ctx.stroke();
             
-            // 内层血红细线
-            ctx.globalAlpha = arcAlpha * 0.9;
-            ctx.strokeStyle = '#CC1040';
-            ctx.lineWidth = 2;
-            ctx.shadowBlur = 8;
+            // 内层朱砂细线
+            ctx.globalAlpha = arcAlpha * 0.88;
+            ctx.strokeStyle = '#9A3328';
+            ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.arc(0, 0, arcRadius, startA, endA);
             ctx.stroke();
@@ -908,7 +926,7 @@ class Player {
                 for (let i = 0; i < 3; i++) {
                     ctx.save();
                     ctx.globalAlpha = (0.5 - attackP) * 1.6 * (0.5 + Math.random() * 0.5);
-                    ctx.fillStyle = i % 2 === 0 ? '#6B1E8A' : '#CC1040';
+                    ctx.fillStyle = i % 2 === 0 ? '#1A1424' : '#9A3328';
                     ctx.beginPath();
                     ctx.arc(
                         tipX + Utils.random(-8, 8),
@@ -1003,14 +1021,62 @@ class Player {
     }
     
     drawPaperLantern(ctx, item) {
+        const lanternImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('paperLantern') : null;
+        const tSec = Date.now() / 1000;
+        const flicker = 0.93 + Math.sin(tSec * 8.7 + item.x * 0.1) * 0.045 + Math.sin(tSec * 16.3 + item.y * 0.1) * 0.025;
+
         ctx.save();
         ctx.translate(item.x, item.y);
+
+        if (lanternImg) {
+            const drawH = 78;
+            const drawW = drawH * (lanternImg.naturalWidth / lanternImg.naturalHeight); // ~34.3×78px
+            const groundY = 12;
+            const drawX = -drawW * 0.34;
+            const drawY = groundY - drawH;
+            const flameX = drawX + drawW * 0.67;
+            const flameY = drawY + drawH * 0.42;
+
+            // 外层暖烛光照明范围晕光（随烛火微颤）
+            const outerR = (item.lightRadius || 150) * flicker;
+            const glowGradient = ctx.createRadialGradient(flameX, flameY, 4, flameX, flameY, outerR);
+            glowGradient.addColorStop(0, `rgba(242, 186, 98, ${(0.28 * flicker).toFixed(3)})`);
+            glowGradient.addColorStop(0.45, `rgba(232, 166, 76, ${(0.12 * flicker).toFixed(3)})`);
+            glowGradient.addColorStop(1, 'rgba(232, 166, 76, 0)');
+            ctx.fillStyle = glowGradient;
+            ctx.beginPath();
+            ctx.arc(flameX, flameY, outerR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 接地柔和墨迹投影（木桩底部）
+            ctx.fillStyle = 'rgba(18, 13, 10, 0.34)';
+            ctx.beginPath();
+            ctx.ellipse(2, groundY, 16, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 手绘蘸水笔歪斜木桩六角纸灯精灵
+            ctx.drawImage(lanternImg, drawX, drawY, drawW, drawH);
+
+            // 灯芯处叠印暖金烛火柔光
+            const coreR = 26 * flicker;
+            const coreGrad = ctx.createRadialGradient(flameX, flameY, 1, flameX, flameY, coreR);
+            coreGrad.addColorStop(0, `rgba(255, 232, 164, ${(0.48 * flicker).toFixed(3)})`);
+            coreGrad.addColorStop(0.55, `rgba(242, 186, 98, ${(0.18 * flicker).toFixed(3)})`);
+            coreGrad.addColorStop(1, 'rgba(242, 186, 98, 0)');
+            ctx.fillStyle = coreGrad;
+            ctx.beginPath();
+            ctx.arc(flameX, flameY, coreR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            return;
+        }
         
-        // 光晕
+        // 兜底矢量光晕与六角灯笼
         const glowGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, item.lightRadius);
-        glowGradient.addColorStop(0, 'rgba(255, 228, 181, 0.3)');
-        glowGradient.addColorStop(0.5, 'rgba(255, 228, 181, 0.1)');
-        glowGradient.addColorStop(1, 'rgba(255, 228, 181, 0)');
+        glowGradient.addColorStop(0, 'rgba(242, 186, 98, 0.30)');
+        glowGradient.addColorStop(0.5, 'rgba(242, 186, 98, 0.10)');
+        glowGradient.addColorStop(1, 'rgba(242, 186, 98, 0)');
         
         ctx.fillStyle = glowGradient;
         ctx.beginPath();

@@ -1,82 +1,114 @@
 /* ============================================================================
- * 《失色纪·修钟人》UI 与视觉全面升级样式表（Hand-Painted Dark Gothic Watercolor）
- * 在 styles.css 基础上无损增强：主视觉、立绘 HUD、图标系统、标签化手记、哥特卷轴弹窗
+ * 《失色纪·修钟人》UI 与视觉主题样式表（手绘蘸水笔哥特水墨 × 古羊皮纸）
+ * 蘸水笔粗墨轮廓、烟灰炭底、做旧羊皮纸卡片、复古黄铜铆钉、清晰投影
  * ============================================================================ */
 
 :root {
-    --gothic-night: #120d1d;
-    --gothic-plum: #211833;
-    --gothic-glass: rgba(20, 15, 32, 0.80);
-    --gothic-glass-strong: rgba(16, 12, 26, 0.90);
-    --brass-bright: #dfc078;
-    --brass-mid: #b8944c;
-    --brass-dim: rgba(196, 163, 90, 0.36);
-    --paper-cream: #efe5cf;
-    --paper-warm: #d8c8a6;
-    --paper-ink: #221c2c;
-    --crimson-glow: #d4523b;
-    --indigo-glow: #588dd6;
-    --amber-glow: #e0ad4f;
+    --gothic-ink: #14100d;
+    --gothic-ink-soft: #261e19;
+    --gothic-charcoal: #201a16;
+    --gothic-charcoal-deep: #15110e;
+    --gothic-charcoal-card: #29211b;
+    --gothic-parchment: #efe2c4;
+    --gothic-parchment-mid: #decba2;
+    --gothic-parchment-dark: #c5b084;
+    --brass-bright: #dfb968;
+    --brass-mid: #aa833b;
+    --brass-dim: rgba(206, 168, 92, 0.36);
+    --paper-cream: #efe2c4;
+    --paper-warm: #d9c59c;
+    --paper-ink: #1f1713;
+    --crimson-glow: #b83b28;
+    --indigo-glow: #426f9f;
+    --amber-glow: #d4963a;
+    --gothic-font-body: 'ZCOOL XiaoWei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Serif SC', 'Microsoft YaHei', serif;
+    --gothic-font-display: 'Ma Shan Zheng', 'ZCOOL XiaoWei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Serif SC', 'Microsoft YaHei', serif;
 }
 
-/* ── 主画布色彩微调：保留褪色氛围，同时让手绘角色与生物清晰生动 ── */
+/* ── 主画布色彩微调：保留褪色氛围，清晰呈现手绘排线与无缝羊皮纸地表 ── */
 #game-canvas {
-    filter: saturate(0.76) brightness(0.96) contrast(1.04) !important;
+    filter: saturate(0.92) brightness(0.98) contrast(1.03) !important;
     transition: filter 0.6s ease;
+}
+
+/* ── 统一手绘透明 PNG 道具图标样式 ── */
+.ink-item-img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+.guide-mini-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 7px;
+    display: inline-block;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 /* ── 全屏入场提示升级 ── */
 #enter-overlay {
     background:
-        radial-gradient(ellipse at 50% 45%, rgba(28, 19, 46, 0.72) 0%, rgba(8, 5, 16, 0.96) 100%),
+        radial-gradient(ellipse at 50% 45%, rgba(28, 22, 17, 0.72) 0%, rgba(10, 8, 6, 0.96) 100%),
         url('assets/bg-start.jpg') center/cover no-repeat !important;
 }
 
 .enter-hint {
-    font-size: clamp(32px, 5vw, 58px) !important;
-    letter-spacing: 0.24em !important;
-    color: #efe2be !important;
+    font-family: var(--gothic-font-display) !important;
+    font-size: clamp(32px, 5vw, 56px) !important;
+    letter-spacing: 0.22em !important;
+    color: #efe2c0 !important;
+    text-shadow:
+        2px 3px 0 #14100d,
+        0 0 28px rgba(214, 176, 98, 0.35) !important;
     transform: none !important;
 }
 
 /* ============================================================================
- * 1. 开始界面升级（手绘水彩主视觉 + 母子插画徽章 + 鎏金按钮）
+ * 1. 开始界面（炭墨羊皮纸 × 复古黄铜画框）
  * ============================================================================ */
 #start-screen {
     background:
-        radial-gradient(ellipse at 50% 42%, rgba(16, 11, 28, 0.42) 0%, rgba(10, 7, 20, 0.84) 100%),
+        radial-gradient(ellipse at 50% 42%, rgba(20, 16, 13, 0.44) 0%, rgba(12, 9, 7, 0.88) 100%),
         url('assets/bg-start.jpg') center/cover no-repeat !important;
     overflow: hidden;
 }
 
 #start-screen::before {
     background-image:
-        radial-gradient(ellipse at 18% 25%, rgba(194, 69, 45, 0.14) 0%, transparent 48%),
-        radial-gradient(ellipse at 82% 72%, rgba(223, 192, 120, 0.14) 0%, transparent 50%) !important;
+        radial-gradient(ellipse at 18% 25%, rgba(184, 59, 40, 0.12) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 72%, rgba(214, 176, 98, 0.14) 0%, transparent 50%) !important;
 }
 
 #clock-tower-bg {
-    opacity: 0.22;
+    opacity: 0.20;
 }
 
 .title-container {
-    margin-bottom: 26px !important;
+    margin-bottom: 24px !important;
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-/* 替换旧版简笔红线稿 → 复古鎏金画框母子插画徽章 */
+/* 复古黄铜墨框母子插画徽章 */
 .lore-figure {
-    width: 248px !important;
-    height: 138px !important;
+    width: 244px !important;
+    height: 136px !important;
     margin: 0 auto 14px !important;
     border-radius: 999px;
     padding: 4px;
-    background: linear-gradient(135deg, rgba(223, 192, 120, 0.62), rgba(110, 82, 42, 0.3), rgba(223, 192, 120, 0.55));
+    background: linear-gradient(135deg, #d7b264, #6c4f24, #d7b264);
+    border: 2px solid var(--gothic-ink);
     box-shadow:
-        0 10px 32px rgba(0, 0, 0, 0.55),
-        0 0 24px rgba(196, 163, 90, 0.22);
+        0 5px 0 rgba(12, 9, 7, 0.85),
+        0 14px 32px rgba(0, 0, 0, 0.62);
     position: relative;
     overflow: visible;
     animation: loreMedallionFloat 5s ease-in-out infinite !important;
@@ -88,8 +120,8 @@
     border-radius: 999px;
     overflow: hidden;
     position: relative;
-    background: #140f20;
-    border: 1px solid rgba(255, 240, 200, 0.25);
+    background: #17120e;
+    border: 1.5px solid var(--gothic-ink);
 }
 
 .lore-figure-img {
@@ -98,38 +130,40 @@
     object-fit: cover;
     object-position: center 42%;
     display: block;
-    filter: saturate(0.92) contrast(1.06);
+    filter: sepia(0.14) saturate(0.92) contrast(1.06);
     transition: transform 0.5s ease, filter 0.4s ease;
 }
 
 .lore-figure-hint {
     position: absolute;
     left: 50%;
-    bottom: -11px;
+    bottom: -12px;
     transform: translateX(-50%);
-    background: rgba(18, 13, 29, 0.92);
-    border: 1px solid rgba(223, 192, 120, 0.55);
+    background: var(--gothic-charcoal);
+    border: 2px solid var(--gothic-ink);
+    outline: 1px solid rgba(215, 178, 100, 0.55);
+    outline-offset: -3px;
     color: var(--brass-bright);
     font-size: 11px;
     letter-spacing: 2px;
-    padding: 2px 11px;
-    border-radius: 999px;
+    padding: 3px 12px;
+    border-radius: 8px;
     white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 3px 0 rgba(12, 9, 7, 0.85);
     transition: background 0.25s ease, color 0.25s ease;
 }
 
 .lore-figure:hover {
-    transform: translateY(-3px) scale(1.04) !important;
-    filter: drop-shadow(0 0 18px rgba(223, 192, 120, 0.45)) !important;
+    transform: translateY(-3px) scale(1.03) !important;
+    filter: drop-shadow(0 0 14px rgba(215, 178, 100, 0.4)) !important;
 }
 .lore-figure:hover .lore-figure-img {
-    transform: scale(1.07);
-    filter: saturate(1.12) brightness(1.06);
+    transform: scale(1.06);
+    filter: sepia(0.06) saturate(1.08) brightness(1.05);
 }
 .lore-figure:hover .lore-figure-hint {
     background: var(--brass-mid);
-    color: #161020;
+    color: #16110d;
 }
 
 @keyframes loreMedallionFloat {
@@ -138,30 +172,34 @@
 }
 
 .game-title {
-    font-size: clamp(64px, 9.5vw, 114px) !important;
-    color: #f6ebd1 !important;
-    letter-spacing: 22px !important;
-    padding-left: 22px;
+    font-family: var(--gothic-font-display) !important;
+    font-size: clamp(62px, 9.2vw, 112px) !important;
+    color: #f4e6c6 !important;
+    letter-spacing: 20px !important;
+    padding-left: 20px;
     text-shadow:
-        0 6px 26px rgba(0, 0, 0, 0.8),
-        0 0 34px rgba(223, 192, 120, 0.35),
-        2px 2px 0 rgba(124, 92, 40, 0.9) !important;
+        3px 4px 0 #14100d,
+        0 8px 24px rgba(0, 0, 0, 0.82),
+        0 0 28px rgba(214, 176, 98, 0.32) !important;
     margin-bottom: 4px !important;
 }
 
 .game-subtitle {
-    font-size: clamp(28px, 4.2vw, 48px) !important;
+    font-family: var(--gothic-font-display) !important;
+    font-size: clamp(28px, 4.2vw, 46px) !important;
     color: var(--brass-bright) !important;
-    letter-spacing: 26px !important;
-    padding-left: 26px;
-    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85) !important;
+    letter-spacing: 24px !important;
+    padding-left: 24px;
+    text-shadow:
+        2px 3px 0 #14100d,
+        0 4px 16px rgba(0, 0, 0, 0.85) !important;
 }
 
 .tagline {
-    margin-top: 16px !important;
+    margin-top: 14px !important;
     font-size: 17px !important;
-    color: rgba(244, 232, 200, 0.86) !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    color: rgba(242, 229, 198, 0.88) !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
     letter-spacing: 4px !important;
 }
 
@@ -175,70 +213,81 @@
 }
 
 .parchment-btn {
-    background: linear-gradient(180deg, #f3e8ce 0%, #d9c59d 100%) !important;
-    border: 1.5px solid var(--brass-bright) !important;
-    border-radius: 10px !important;
-    color: #21172a !important;
+    background: linear-gradient(180deg, #f3e5c7 0%, #d8c296 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px !important;
+    color: #1f1611 !important;
     font-weight: 700;
     letter-spacing: 3px;
-    min-width: 210px;
+    min-width: 214px;
     box-shadow:
-        0 8px 26px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7),
-        0 0 0 1px rgba(20, 12, 30, 0.4) !important;
+        0 4px 0 #120d0a,
+        0 10px 24px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1.5px rgba(168, 128, 56, 0.55),
+        inset 0 1px 0 rgba(255, 250, 236, 0.72) !important;
 }
 
 .parchment-btn:hover {
     transform: translateY(-2px) !important;
+    background: linear-gradient(180deg, #f7ecd4 0%, #e1cda3 100%) !important;
     box-shadow:
-        0 12px 30px rgba(0, 0, 0, 0.56),
-        0 0 22px rgba(223, 192, 120, 0.42) !important;
+        0 6px 0 #120d0a,
+        0 14px 28px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 1.5px rgba(196, 152, 68, 0.78) !important;
 }
 
 #continue-btn {
-    background: linear-gradient(180deg, rgba(40, 28, 60, 0.86) 0%, rgba(24, 17, 38, 0.92) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.72) !important;
-    color: #f3e6c4 !important;
+    background: linear-gradient(180deg, #322720 0%, #1f1813 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    color: #f3e4c2 !important;
+    box-shadow:
+        0 4px 0 #0d0a08,
+        0 10px 22px rgba(0, 0, 0, 0.52),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.55) !important;
 }
 
 #guide-btn {
-    min-width: 170px;
+    min-width: 176px;
     margin-top: 2px !important;
-    background: rgba(18, 13, 29, 0.55) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(223, 192, 120, 0.48) !important;
-    color: rgba(244, 232, 200, 0.9) !important;
+    background: rgba(28, 22, 17, 0.86) !important;
+    border: 2px solid var(--gothic-ink) !important;
+    color: #eadbc0 !important;
+    box-shadow:
+        0 3px 0 #0d0a08,
+        inset 0 0 0 1px rgba(214, 176, 98, 0.45) !important;
 }
 
 .credits {
-    bottom: 22px !important;
-    color: rgba(235, 220, 185, 0.58) !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    bottom: 20px !important;
+    color: rgba(235, 220, 185, 0.64) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 /* 世界观插画浮层 */
 .lore-overlay {
-    background: rgba(9, 6, 18, 0.92) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(12, 9, 7, 0.92) !important;
 }
 .lore-content {
     max-width: 680px !important;
-    padding: 32px !important;
-    border-radius: 18px;
-    background: linear-gradient(180deg, rgba(26, 19, 42, 0.92) 0%, rgba(15, 11, 25, 0.96) 100%);
-    border: 1px solid rgba(223, 192, 120, 0.35);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    padding: 30px !important;
+    border-radius: 14px 12px 15px 11px / 11px 15px 12px 14px;
+    background: linear-gradient(180deg, #27201a 0%, #191410 100%);
+    border: 2.5px solid var(--gothic-ink);
+    box-shadow:
+        0 6px 0 #0c0907,
+        0 24px 60px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.36);
 }
 .lore-art-frame {
     width: 100%;
     max-width: 520px;
-    margin: 0 auto 22px;
-    border-radius: 12px;
+    margin: 0 auto 20px;
+    border-radius: 10px;
     overflow: hidden;
-    border: 1px solid rgba(223, 192, 120, 0.38);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    border: 2px solid var(--gothic-ink);
+    box-shadow:
+        0 4px 0 #0c0907,
+        0 10px 26px rgba(0, 0, 0, 0.55);
 }
 .lore-art-frame img {
     width: 100%;
@@ -247,29 +296,28 @@
 }
 
 /* ============================================================================
- * 2. 左上角立绘角色状态 HUD（林渡动态头像 + 三维水彩数值条）
+ * 2. 左上角立绘角色状态 HUD（手绘炭墨羊皮纸铭牌 + 三维状态条）
  * ============================================================================ */
 #stats-panel {
-    top: 16px !important;
-    left: 16px !important;
+    top: 14px !important;
+    left: 14px !important;
     flex-direction: row !important;
     align-items: center;
-    gap: 14px !important;
-    padding: 10px 16px 10px 10px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(22, 16, 36, 0.84) 0%, rgba(32, 24, 48, 0.76) 100%);
-    border: 1.5px solid rgba(223, 192, 120, 0.42);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    gap: 12px !important;
+    padding: 9px 14px 9px 10px;
+    border-radius: 14px 12px 15px 11px / 11px 14px 12px 15px;
+    background: linear-gradient(180deg, rgba(36, 29, 23, 0.94) 0%, rgba(24, 19, 15, 0.96) 100%);
+    border: 2.5px solid var(--gothic-ink);
     box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.42),
-        inset 0 1px 0 rgba(255, 244, 214, 0.14);
+        0 4px 0 rgba(12, 9, 7, 0.85),
+        0 10px 24px rgba(0, 0, 0, 0.50),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.34);
 }
 
 #hud-portrait-wrap {
     position: relative;
-    width: 72px;
-    height: 72px;
+    width: 70px;
+    height: 70px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -277,14 +325,15 @@
 }
 
 .hud-portrait-ring {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
     padding: 3px;
-    background: linear-gradient(145deg, #e5c97f, #7a5c28, #e5c97f);
+    background: linear-gradient(145deg, #dfc078, #755625, #d5af5e);
+    border: 2px solid var(--gothic-ink);
     box-shadow:
-        0 4px 16px rgba(0, 0, 0, 0.55),
-        0 0 14px rgba(196, 163, 90, 0.28);
+        0 3px 0 rgba(12, 9, 7, 0.85),
+        0 6px 14px rgba(0, 0, 0, 0.52);
     transition: box-shadow 0.4s ease;
 }
 
@@ -294,7 +343,7 @@
     border-radius: 50%;
     object-fit: cover;
     display: block;
-    border: 1.5px solid #181226;
+    border: 1.5px solid var(--gothic-ink);
     transition: filter 0.5s ease;
 }
 
@@ -303,22 +352,23 @@
     bottom: -6px;
     left: 50%;
     transform: translateX(-50%);
-    background: #1b142a;
-    border: 1px solid rgba(223, 192, 120, 0.65);
-    color: var(--brass-bright);
+    background: #efe2c4;
+    border: 1.8px solid var(--gothic-ink);
+    color: #201712;
     font-size: 10px;
+    font-weight: 700;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: 6px;
     white-space: nowrap;
     letter-spacing: 1px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 0 rgba(12, 9, 7, 0.8);
 }
 
 #hud-portrait-wrap.mood-anxious .hud-portrait-ring {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 16px rgba(90, 130, 210, 0.48);
+    box-shadow: 0 3px 0 rgba(12, 9, 7, 0.85), 0 0 14px rgba(84, 128, 176, 0.55);
 }
 #hud-portrait-wrap.mood-fear .hud-portrait-ring {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 82, 59, 0.7);
+    box-shadow: 0 3px 0 rgba(12, 9, 7, 0.85), 0 0 16px rgba(184, 59, 40, 0.72);
     animation: portraitPulseWarn 1.4s ease-in-out infinite;
 }
 
@@ -330,8 +380,8 @@
 .hud-bars-col {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    min-width: 196px;
+    gap: 6px;
+    min-width: 190px;
 }
 
 .hud-char-meta {
@@ -342,26 +392,26 @@
 }
 
 .hud-char-name {
-    font-family: 'Ma Shan Zheng', cursive;
+    font-family: var(--gothic-font-display);
     font-size: 18px;
-    color: #f3e6c8;
+    color: #f3e5c5;
     letter-spacing: 3px;
 }
 
 .hud-char-role {
     font-size: 11px;
-    color: rgba(223, 192, 120, 0.72);
+    color: rgba(223, 185, 104, 0.82);
     letter-spacing: 1px;
 }
 
 #stats-panel .stat-item {
-    background: rgba(255, 248, 232, 0.06) !important;
-    border: 1px solid rgba(223, 192, 120, 0.22) !important;
-    border-radius: 10px !important;
-    padding: 4px 9px !important;
-    gap: 8px !important;
-    min-width: 196px !important;
-    box-shadow: none !important;
+    background: rgba(16, 12, 9, 0.55) !important;
+    border: 1.5px solid rgba(206, 168, 92, 0.30) !important;
+    border-radius: 7px !important;
+    padding: 4px 8px !important;
+    gap: 7px !important;
+    min-width: 190px !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5) !important;
 }
 
 #stats-panel .stat-icon {
@@ -371,46 +421,47 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    border: 1px solid var(--gothic-ink);
 }
 
 #stats-panel .stat-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
 }
 
 #stats-panel .color-icon {
-    background: radial-gradient(circle at 35% 30%, #ee745a, #a63220) !important;
-    box-shadow: 0 0 8px rgba(212, 82, 59, 0.55) !important;
+    background: radial-gradient(circle at 35% 30%, #d8644c, #922a1b) !important;
+    box-shadow: none !important;
 }
 #stats-panel .ink-icon {
-    background: radial-gradient(circle at 35% 30%, #7cb0f2, #315491) !important;
-    box-shadow: 0 0 8px rgba(88, 141, 214, 0.55) !important;
+    background: radial-gradient(circle at 35% 30%, #6d9cd0, #2c4e7a) !important;
+    box-shadow: none !important;
 }
 #stats-panel .warmth-icon {
-    background: radial-gradient(circle at 35% 30%, #f5cf7a, #b37c2a) !important;
-    box-shadow: 0 0 8px rgba(224, 173, 79, 0.55) !important;
+    background: radial-gradient(circle at 35% 30%, #ebc16a, #9e6b24) !important;
+    box-shadow: none !important;
 }
 
 #stats-panel .stat-bar {
     height: 9px !important;
-    background: rgba(8, 6, 16, 0.58) !important;
-    border: 1px solid rgba(223, 192, 120, 0.28) !important;
-    border-radius: 999px !important;
+    background: #120e0b !important;
+    border: 1.2px solid rgba(206, 168, 92, 0.36) !important;
+    border-radius: 5px !important;
 }
 
 #color-fill {
-    background: linear-gradient(90deg, #9d2e1e 0%, #d85a40 65%, #f0886d 100%) !important;
+    background: linear-gradient(90deg, #8b281a 0%, #bc432d 65%, #dc6c54 100%) !important;
 }
 #ink-fill {
-    background: linear-gradient(90deg, #2d4b82 0%, #5384c8 65%, #84b4f0 100%) !important;
+    background: linear-gradient(90deg, #27446b 0%, #4472a8 65%, #72a1d6 100%) !important;
 }
 #warmth-fill {
-    background: linear-gradient(90deg, #9e6b24 0%, #d9a446 65%, #f4d382 100%) !important;
+    background: linear-gradient(90deg, #8e5f1e 0%, #c89138 65%, #e7be6a 100%) !important;
 }
 
 #stats-panel .stat-label {
     font-size: 12px !important;
-    color: rgba(244, 234, 210, 0.85) !important;
+    color: rgba(242, 230, 202, 0.88) !important;
     min-width: 28px !important;
 }
 
@@ -424,27 +475,29 @@
 }
 
 /* ============================================================================
- * 3. 右上角时间/任务合并面板 & 底部操作栏（哥特暗墨羊皮纸质感）
+ * 3. 右上角时间/任务面板 & 底部操作栏（炭墨木牌 × 古铜框线）
  * ============================================================================ */
 #quest-tracker {
-    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(18, 13, 30, 0.90) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.42) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: #efe5cf !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+    background: linear-gradient(180deg, rgba(36, 29, 23, 0.94) 0%, rgba(23, 18, 14, 0.96) 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    border-radius: 12px 10px 13px 11px / 11px 13px 10px 12px !important;
+    color: #efe2c4 !important;
+    box-shadow:
+        0 4px 0 rgba(12, 9, 7, 0.85),
+        0 10px 24px rgba(0, 0, 0, 0.50),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.34) !important;
 }
 #quest-tracker .tracker-mini-label,
 #quest-tracker #day-display,
 #quest-tracker #quest-title,
 #quest-tracker .quest-step {
-    color: #efe5cf !important;
+    color: #efe2c4 !important;
 }
 #quest-tracker #time-display,
 #quest-tracker #quest-chapter,
 #quest-tracker #quest-objective,
 #quest-tracker #quest-hint {
-    color: rgba(235, 220, 186, 0.82) !important;
+    color: rgba(232, 215, 180, 0.84) !important;
 }
 #quest-tracker #tracker-mini-time,
 #quest-tracker #quest-mini-pct {
@@ -453,22 +506,24 @@
 
 /* 颜料槽升级 */
 #pigment-panel {
-    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(16, 12, 28, 0.92) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.48) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 10px 20px !important;
-    border-radius: 999px !important;
-    gap: 16px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    background: linear-gradient(180deg, rgba(36, 29, 23, 0.94) 0%, rgba(23, 18, 14, 0.96) 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    padding: 9px 18px !important;
+    border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px !important;
+    gap: 14px !important;
+    box-shadow:
+        0 4px 0 rgba(12, 9, 7, 0.88),
+        0 10px 24px rgba(0, 0, 0, 0.52),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.36) !important;
 }
 
 .pigment-slot {
-    width: 48px !important;
-    height: 48px !important;
-    border: 2px solid var(--brass-bright) !important;
-    background: rgba(12, 9, 20, 0.85) !important;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+    width: 46px !important;
+    height: 46px !important;
+    border: 2.2px solid var(--brass-bright) !important;
+    outline: 1.5px solid var(--gothic-ink);
+    background: #14100d !important;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.72);
 }
 
 .pigment-hotkey {
@@ -479,59 +534,61 @@
     z-index: 3;
     font-size: 10px;
     font-weight: 700;
-    color: rgba(255, 248, 232, 0.92);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    color: #f8ecd2;
+    text-shadow: 0 1px 3px #000;
     pointer-events: none;
 }
 
 #pigment-red .pigment-fill {
-    background: radial-gradient(circle at 30% 30%, #ea6a52 0%, #b53420 100%) !important;
+    background: radial-gradient(circle at 30% 30%, #d95b43 0%, #9b2c1a 100%) !important;
 }
 #pigment-yellow .pigment-fill {
-    background: radial-gradient(circle at 30% 30%, #f5d376 0%, #bd8d31 100%) !important;
+    background: radial-gradient(circle at 30% 30%, #ecc669 0%, #aa7b28 100%) !important;
 }
 #pigment-blue .pigment-fill {
-    background: radial-gradient(circle at 30% 30%, #7db2f2 0%, #3664a8 100%) !important;
+    background: radial-gradient(circle at 30% 30%, #6ea0d8 0%, #2d558b 100%) !important;
 }
 
 /* 装备栏升级 */
 #equip-panel {
-    background: linear-gradient(180deg, rgba(24, 18, 38, 0.86) 0%, rgba(16, 12, 28, 0.92) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.42) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 14px !important;
-    padding: 10px 14px !important;
+    background: linear-gradient(180deg, rgba(36, 29, 23, 0.94) 0%, rgba(23, 18, 14, 0.96) 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px !important;
+    padding: 9px 13px !important;
     min-width: 158px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+    box-shadow:
+        0 4px 0 rgba(12, 9, 7, 0.88),
+        0 10px 24px rgba(0, 0, 0, 0.50),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.34) !important;
 }
 .equip-label {
     color: var(--brass-bright) !important;
-    opacity: 0.9 !important;
+    opacity: 0.92 !important;
 }
 .equip-slot {
-    background: rgba(255, 248, 232, 0.06) !important;
-    border-color: rgba(223, 192, 120, 0.4) !important;
+    background: rgba(16, 12, 9, 0.62) !important;
+    border: 1.5px solid rgba(206, 168, 92, 0.48) !important;
+    border-radius: 8px !important;
 }
 .equip-name {
-    color: #f3e6c8 !important;
+    color: #f2e4c4 !important;
 }
 .equip-effect {
-    color: rgba(235, 214, 174, 0.78) !important;
+    color: rgba(232, 212, 172, 0.80) !important;
     font-weight: 500 !important;
 }
 .equip-icon {
-    width: 30px !important;
-    height: 30px !important;
+    width: 34px !important;
+    height: 34px !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(244, 232, 200, 0.08) !important;
-    border-radius: 8px !important;
+    background: rgba(239, 226, 196, 0.10) !important;
+    border-radius: 7px !important;
 }
 .equip-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
 }
 
 /* 背包/调色按钮升级 */
@@ -539,18 +596,23 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: linear-gradient(180deg, rgba(28, 21, 44, 0.90) 0%, rgba(17, 12, 28, 0.94) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.55) !important;
-    color: #f3e6c8 !important;
-    border-radius: 14px !important;
-    padding: 10px 18px !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+    background: linear-gradient(180deg, #332820 0%, #1e1713 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    color: #f3e4c2 !important;
+    border-radius: 10px 9px 11px 8px / 9px 11px 8px 10px !important;
+    padding: 9px 16px !important;
+    box-shadow:
+        0 4px 0 #0d0a08,
+        0 8px 20px rgba(0, 0, 0, 0.48),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.46) !important;
 }
 .ui-btn:hover {
-    border-color: var(--brass-bright) !important;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 14px rgba(223, 192, 120, 0.28) !important;
+    background: linear-gradient(180deg, #413328 0%, #261e18 100%) !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 5px 0 #0d0a08,
+        0 10px 24px rgba(0, 0, 0, 0.56),
+        inset 0 0 0 1.5px rgba(235, 198, 118, 0.72) !important;
 }
 .ui-btn .btn-key {
     display: inline-flex;
@@ -561,27 +623,31 @@
     padding: 0 5px;
     border-radius: 5px;
     font-size: 11px;
-    background: rgba(223, 192, 120, 0.18);
-    border: 1px solid rgba(223, 192, 120, 0.45);
-    color: var(--brass-bright);
-    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-weight: 700;
+    background: #efe2c4;
+    border: 1.5px solid var(--gothic-ink);
+    color: #1f1611;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 #inventory-btn {
-    right: 138px !important;
+    right: 136px !important;
 }
 #craft-btn {
-    right: 20px !important;
+    right: 18px !important;
 }
 
 /* ============================================================================
- * 4. 对话框升级（附林渡头像立绘 + 鎏金故事框）
+ * 4. 对话框升级（炭墨手记卷条 + 林渡头像）
  * ============================================================================ */
 #dialog-box {
-    background: linear-gradient(180deg, rgba(24, 18, 38, 0.94) 0%, rgba(14, 10, 24, 0.96) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.58) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 244, 214, 0.15) !important;
-    padding: 14px 22px !important;
+    background: linear-gradient(180deg, rgba(38, 30, 24, 0.96) 0%, rgba(23, 18, 14, 0.98) 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    border-radius: 13px 11px 14px 10px / 11px 14px 10px 13px !important;
+    box-shadow:
+        0 5px 0 rgba(12, 9, 7, 0.88),
+        0 14px 36px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.45) !important;
+    padding: 13px 20px !important;
     max-width: min(620px, 88vw) !important;
 }
 
@@ -599,7 +665,8 @@
     overflow: hidden;
     flex-shrink: 0;
     border: 2px solid var(--brass-bright);
-    box-shadow: 0 0 14px rgba(196, 163, 90, 0.35);
+    outline: 2px solid var(--gothic-ink);
+    box-shadow: 0 3px 0 rgba(12, 9, 7, 0.85);
 }
 .dialog-portrait img {
     width: 100%;
@@ -611,47 +678,67 @@
     flex: 1;
 }
 .dialog-speaker {
-    font-family: 'Ma Shan Zheng', cursive;
+    font-family: var(--gothic-font-display);
     font-size: 14px;
     color: var(--brass-bright);
     letter-spacing: 2px;
     margin-bottom: 3px;
 }
 #dialog-text {
-    color: #f4ebd4 !important;
+    color: #f4e8cd !important;
     font-size: 16px !important;
     line-height: 1.65 !important;
 }
 
 /* ============================================================================
- * 5. 背包与调色盘升级（全手绘 SVG 图标 + 羊皮纸卷轴质感）
+ * 5. 背包与调色盘升级（做旧羊皮纸 × 蘸水笔双线墨框 × PNG 手绘道具）
  * ============================================================================ */
 .screen {
-    background: rgba(10, 7, 20, 0.78) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(12, 9, 7, 0.78) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .parchment-panel {
-    background: linear-gradient(180deg, #f2e8d2 0%, #dfd0b0 100%) !important;
-    border: 2px solid var(--brass-mid) !important;
+    background:
+        radial-gradient(ellipse at 20% 15%, rgba(255, 248, 228, 0.42) 0%, transparent 55%),
+        linear-gradient(180deg, #efe2c4 0%, #dac69b 100%) !important;
+    border: 3px solid var(--gothic-ink) !important;
+    border-radius: 14px 11px 15px 10px / 11px 15px 10px 14px !important;
+    min-width: min(420px, 92vw) !important;
+    max-width: min(620px, 94vw) !important;
     box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.65),
-        inset 0 0 0 4px rgba(184, 148, 76, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+        0 7px 0 #0d0a08,
+        0 22px 58px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 3px rgba(154, 114, 52, 0.28),
+        inset 0 0 0 6px rgba(32, 24, 18, 0.10) !important;
+}
+
+.craft-panel {
+    min-width: min(680px, 94vw) !important;
+    max-width: min(780px, 95vw) !important;
+}
+
+.parchment-panel h2 {
+    font-family: var(--gothic-font-display) !important;
+    color: #1f1611 !important;
+    border-bottom: 2px solid rgba(31, 22, 17, 0.35) !important;
 }
 
 .inventory-slot {
     width: 68px !important;
     height: 68px !important;
-    background: rgba(34, 24, 52, 0.07) !important;
-    border: 1.5px solid rgba(168, 132, 68, 0.55) !important;
-    border-radius: 12px !important;
+    background: rgba(42, 31, 22, 0.11) !important;
+    border: 2px solid #2a2018 !important;
+    border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px !important;
+    box-shadow: inset 0 2px 5px rgba(24, 17, 12, 0.18);
 }
 .inventory-slot:hover {
-    background: rgba(223, 192, 120, 0.25) !important;
-    border-color: #9e742c !important;
-    box-shadow: 0 4px 12px rgba(90, 62, 20, 0.2);
+    background: rgba(214, 176, 98, 0.28) !important;
+    border-color: #8f6422 !important;
+    box-shadow:
+        0 3px 0 rgba(20, 15, 11, 0.55),
+        inset 0 0 0 1px rgba(255, 246, 220, 0.5);
 }
 
 .inventory-slot .item-icon,
@@ -668,19 +755,19 @@
 }
 
 .inventory-slot .item-icon {
-    width: 44px !important;
-    height: 44px !important;
+    width: 52px !important;
+    height: 52px !important;
 }
 .inventory-slot .item-icon svg {
     width: 40px;
     height: 40px;
-    filter: drop-shadow(0 2px 3px rgba(26, 18, 40, 0.22));
 }
 .inventory-slot .item-count {
-    background: rgba(24, 18, 36, 0.85);
+    background: #1f1813;
+    border: 1px solid rgba(214, 176, 98, 0.65);
     color: #f4e6c6 !important;
     padding: 0 5px;
-    border-radius: 6px;
+    border-radius: 5px;
     font-size: 11px !important;
     bottom: 3px !important;
     right: 4px !important;
@@ -689,44 +776,65 @@
 .inv-hint-bar {
     text-align: center;
     font-size: 12.5px;
-    color: rgba(42, 32, 54, 0.72);
+    color: rgba(34, 24, 18, 0.78);
     margin-top: -8px;
     margin-bottom: 6px;
 }
 
 .craft-inv-item {
-    width: 52px !important;
-    height: 52px !important;
-    border-radius: 10px !important;
+    width: 54px !important;
+    height: 54px !important;
+    background: rgba(42, 31, 22, 0.10) !important;
+    border: 2px solid #35281e !important;
+    border-radius: 8px !important;
+}
+.craft-inv-item:hover {
+    background: rgba(214, 176, 98, 0.28) !important;
+    border-color: #8f6422 !important;
 }
 .craft-inv-item .ci-icon {
-    width: 34px !important;
-    height: 34px !important;
+    width: 42px !important;
+    height: 42px !important;
 }
 .craft-inv-item .ci-icon svg {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
 }
 .craft-inv-item .ci-count {
-    background: rgba(24, 18, 36, 0.82);
+    background: #1f1813;
+    border: 1px solid rgba(214, 176, 98, 0.55);
     color: #f4e6c6 !important;
     padding: 0 4px;
-    border-radius: 5px;
+    border-radius: 4px;
     font-size: 10px !important;
 }
 
+.craft-slot {
+    background: rgba(42, 31, 22, 0.11) !important;
+    border: 2.5px dashed #3d2e22 !important;
+}
+.craft-slot.filled {
+    border-style: solid !important;
+    border-color: #1e1612 !important;
+    background: rgba(214, 176, 98, 0.22) !important;
+    box-shadow: 0 3px 0 rgba(20, 15, 11, 0.45);
+}
 .craft-slot .cs-icon {
-    width: 36px !important;
-    height: 36px !important;
+    width: 44px !important;
+    height: 44px !important;
 }
 .craft-slot .cs-icon svg {
     width: 34px;
     height: 34px;
 }
 
+#craft-preview {
+    font-family: var(--gothic-font-display) !important;
+    color: #2b1f16 !important;
+}
 #craft-preview .cp-icon {
-    width: 38px !important;
-    height: 38px !important;
+    width: 44px !important;
+    height: 44px !important;
     border: none !important;
 }
 #craft-preview .cp-icon svg {
@@ -734,18 +842,44 @@
     height: 36px;
 }
 
-.recipe-item {
+#craft-execute {
+    font-family: var(--gothic-font-display) !important;
+    background: linear-gradient(180deg, #352920 0%, #1d1611 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    color: #f4e4bf !important;
     border-radius: 10px !important;
+    box-shadow:
+        0 4px 0 #0d0a08,
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.55) !important;
+}
+#craft-execute:not(:disabled):hover {
+    background: linear-gradient(180deg, #473629 0%, #261d16 100%) !important;
+    box-shadow:
+        0 5px 0 #0d0a08,
+        0 0 14px rgba(214, 176, 98, 0.35),
+        inset 0 0 0 1.5px rgba(235, 198, 118, 0.8) !important;
+}
+
+#craft-result .item-icon .ink-item-img {
+    width: 92%;
+    height: 92%;
+}
+
+.recipe-item {
+    border: 1.5px solid rgba(42, 31, 22, 0.25) !important;
+    background: rgba(42, 31, 22, 0.06) !important;
+    border-radius: 9px !important;
     transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .recipe-item:not(.unavailable):hover {
     transform: translateY(-1px);
-    border-color: var(--brass-mid) !important;
-    background: rgba(223, 192, 120, 0.24) !important;
+    border-color: #261c15 !important;
+    background: rgba(214, 176, 98, 0.28) !important;
+    box-shadow: 0 2px 0 rgba(20, 15, 11, 0.4);
 }
 .recipe-item .item-icon {
-    width: 36px !important;
-    height: 36px !important;
+    width: 42px !important;
+    height: 42px !important;
     flex-shrink: 0;
 }
 .recipe-item .item-icon svg {
@@ -754,27 +888,31 @@
 }
 
 /* ============================================================================
- * 6. 修钟人手记（分标签页 + 生物图鉴实装手绘立绘卡片）
+ * 6. 修钟人手记（炭墨书卷 + 羊皮纸页签 + 生物图鉴实装卡片）
  * ============================================================================ */
 #guide-panel {
-    background: rgba(9, 6, 18, 0.84) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(12, 9, 7, 0.86) !important;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
 }
 
 .guide-scroll {
-    background: linear-gradient(180deg, #1d162c 0%, #140f20 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.45) !important;
-    border-radius: 18px !important;
-    color: #efe5cf !important;
+    background: linear-gradient(180deg, #261f19 0%, #18130f 100%) !important;
+    border: 3px solid var(--gothic-ink) !important;
+    border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px !important;
+    color: #efe2c4 !important;
     max-width: 780px !important;
     width: 92vw !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72) !important;
+    box-shadow:
+        0 7px 0 #0b0806,
+        0 24px 62px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.36) !important;
 }
 
 .guide-heading {
+    font-family: var(--gothic-font-display) !important;
     color: var(--brass-bright) !important;
-    border-bottom-color: rgba(223, 192, 120, 0.25) !important;
+    border-bottom-color: rgba(214, 176, 98, 0.30) !important;
 }
 
 .guide-tabs {
@@ -786,24 +924,28 @@
 }
 
 .guide-tab {
-    background: rgba(255, 248, 232, 0.06);
-    border: 1px solid rgba(223, 192, 120, 0.3);
-    color: rgba(239, 229, 207, 0.78);
+    background: rgba(239, 226, 196, 0.07);
+    border: 2px solid var(--gothic-ink);
+    outline: 1px solid rgba(214, 176, 98, 0.32);
+    outline-offset: -3px;
+    color: rgba(239, 226, 196, 0.82);
     padding: 7px 16px;
-    border-radius: 999px;
-    font-family: 'ZCOOL XiaoWei', serif;
+    border-radius: 8px;
+    font-family: var(--gothic-font-body);
     font-size: 14px;
     cursor: pointer;
+    box-shadow: 0 2px 0 #0c0907;
     transition: all 0.2s ease;
 }
 .guide-tab:hover {
     border-color: var(--brass-bright);
-    color: #fff;
+    color: #fff8e6;
 }
 .guide-tab.active {
-    background: linear-gradient(180deg, #dfc078 0%, #b58d42 100%);
-    border-color: #f0d797;
-    color: #181124;
+    background: linear-gradient(180deg, #efe2c4 0%, #d4be8e 100%);
+    border-color: var(--gothic-ink);
+    outline-color: rgba(138, 102, 42, 0.55);
+    color: #1c140f;
     font-weight: 700;
 }
 
@@ -828,28 +970,32 @@
 .guide-stat,
 .guide-table td,
 .guide-table th {
-    color: rgba(242, 234, 214, 0.88) !important;
+    color: rgba(242, 231, 206, 0.90) !important;
 }
 .guide-table th {
     color: var(--brass-bright) !important;
-    border-bottom-color: rgba(223, 192, 120, 0.28) !important;
+    border-bottom-color: rgba(214, 176, 98, 0.30) !important;
 }
 .guide-table td {
-    border-bottom-color: rgba(223, 192, 120, 0.14) !important;
+    border-bottom-color: rgba(214, 176, 98, 0.16) !important;
+    vertical-align: middle;
 }
 
 /* 生物图鉴插画卡片网格 */
 .bestiary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
     gap: 14px;
     margin-top: 12px;
 }
 
 .bestiary-card {
-    background: linear-gradient(180deg, rgba(255, 248, 232, 0.06) 0%, rgba(16, 12, 28, 0.55) 100%);
-    border: 1px solid rgba(223, 192, 120, 0.32);
-    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(239, 226, 196, 0.08) 0%, rgba(18, 14, 11, 0.72) 100%);
+    border: 2px solid var(--gothic-ink);
+    box-shadow:
+        0 4px 0 #0c0907,
+        inset 0 0 0 1px rgba(214, 176, 98, 0.30);
+    border-radius: 11px 9px 12px 10px / 10px 12px 9px 11px;
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -858,11 +1004,12 @@
     gap: 8px;
 }
 .bestiary-art {
-    width: 108px;
-    height: 108px;
-    border-radius: 14px;
-    background: radial-gradient(circle, rgba(223, 192, 120, 0.14) 0%, rgba(12, 8, 22, 0.65) 100%);
-    border: 1px solid rgba(223, 192, 120, 0.26);
+    width: 112px;
+    height: 112px;
+    border-radius: 10px;
+    background: radial-gradient(circle, rgba(239, 226, 196, 0.24) 0%, rgba(28, 22, 17, 0.75) 100%);
+    border: 2px solid var(--gothic-ink);
+    box-shadow: inset 0 0 0 1px rgba(214, 176, 98, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -873,10 +1020,10 @@
     max-height: 100%;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
 }
 .bestiary-card h4 {
-    font-family: 'Ma Shan Zheng', cursive;
+    font-family: var(--gothic-font-display);
     font-size: 20px;
     color: var(--brass-bright);
     letter-spacing: 2px;
@@ -884,39 +1031,101 @@
 .bestiary-tag {
     font-size: 11px;
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius: 6px;
     border: 1px solid currentColor;
 }
-.bestiary-tag.hero     { color: #caa0f5; }
-.bestiary-tag.friendly { color: #f0d072; }
-.bestiary-tag.hostile  { color: #e87a68; }
-.bestiary-tag.landmark { color: #dfc078; }
+.bestiary-tag.hero     { color: #e2c578; }
+.bestiary-tag.friendly { color: #b7cc80; }
+.bestiary-tag.hostile  { color: #de7562; }
+.bestiary-tag.landmark { color: #d6b062; }
 .bestiary-card p {
     font-size: 12.5px !important;
     line-height: 1.6;
-    color: rgba(235, 226, 204, 0.82) !important;
+    color: rgba(236, 224, 198, 0.86) !important;
     text-align: left;
 }
 
-/* 暂停与设置面板质感统一 */
+/* 暂停、设置、教程提示牌与 Tooltip 质感统一 */
 .pause-panel,
 .settings-box {
-    background: linear-gradient(180deg, rgba(28, 21, 44, 0.95) 0%, rgba(16, 12, 28, 0.97) 100%) !important;
-    border: 1.5px solid rgba(223, 192, 120, 0.48) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65) !important;
+    background: linear-gradient(180deg, #27201a 0%, #17120e 100%) !important;
+    border: 2.5px solid var(--gothic-ink) !important;
+    border-radius: 14px !important;
+    box-shadow:
+        0 6px 0 #0c0907,
+        0 22px 54px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1.5px rgba(214, 176, 98, 0.38) !important;
 }
 
-/* Tooltip 美化 */
 #tooltip {
-    background: rgba(18, 13, 29, 0.95) !important;
-    border: 1px solid rgba(223, 192, 120, 0.55) !important;
-    color: #f3e8ce !important;
-    border-radius: 10px !important;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55) !important;
+    background: #1d1712 !important;
+    border: 2px solid var(--gothic-ink) !important;
+    outline: 1px solid rgba(214, 176, 98, 0.52);
+    outline-offset: -3px;
+    color: #f3e6c6 !important;
+    border-radius: 9px !important;
+    box-shadow: 0 4px 0 #0b0806, 0 10px 24px rgba(0, 0, 0, 0.62) !important;
+    z-index: 320 !important;
 }
 
-/* 窄屏/横屏手机适配 */
+.tutorial-objective,
+#tutorial-objective {
+    background: rgba(29, 23, 18, 0.90) !important;
+    border: 2px solid var(--gothic-ink) !important;
+    border-radius: 10px !important;
+    box-shadow:
+        0 4px 0 rgba(12, 9, 7, 0.85),
+        inset 0 0 0 1.2px rgba(214, 176, 98, 0.45) !important;
+}
+
+.tutorial-key-hint {
+    background: #efe2c4 !important;
+    border: 2px solid var(--gothic-ink) !important;
+    color: #1f1611 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 0 #0c0907 !important;
+}
+
+/* ============================================================================
+ * 7. CJK 字体回退、弹窗层级防遮挡与多端响应式适配（1440×900 & ~660px 窄屏）
+ * ============================================================================ */
+body,
+.guide-scroll,
+.guide-section p,
+.guide-section li,
+.guide-table,
+.bestiary-card p,
+.parchment-panel,
+.objective-text,
+.objective-hint {
+    font-family: var(--gothic-font-body) !important;
+}
+
+.hud-char-name,
+.dialog-speaker,
+.bestiary-card h4,
+.tutorial-chapter-text,
+.tutorial-narration {
+    font-family: var(--gothic-font-display) !important;
+}
+
+/* 弹窗永远高于教程提示和浮动按键提示 */
+#inventory-screen,
+#craft-screen,
+#pause-menu,
+#settings-panel,
+#guide-panel,
+#end-screen {
+    z-index: 260 !important;
+}
+
+.tutorial-objective,
+#tutorial-objective,
+.tutorial-key-hint {
+    z-index: 45 !important;
+}
+
+/* 矮横屏手机适配 */
 @media (max-height: 540px) {
     #stats-panel {
         padding: 6px 10px 6px 8px;
@@ -943,35 +1152,6 @@
     }
 }
 
-
-/* ============================================================================
- * 7. 字体回退、教程层级防遮挡与窄屏底部栏自适应补丁
- * ============================================================================ */
-body,
-.guide-scroll,
-.guide-section p,
-.guide-section li,
-.guide-table,
-.bestiary-card p {
-    font-family: 'ZCOOL XiaoWei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Serif SC', 'Microsoft YaHei', serif !important;
-}
-
-/* 弹窗永远高于教程提示和浮动按键提示 */
-#inventory-screen,
-#craft-screen,
-#pause-menu,
-#settings-panel,
-#guide-panel,
-#end-screen {
-    z-index: 260 !important;
-}
-
-.tutorial-objective,
-#tutorial-objective,
-.tutorial-key-hint {
-    z-index: 45 !important;
-}
-
 /* 避开左上角立绘 HUD，避免窄屏/分屏时教程卡片压住数值 */
 @media (max-width: 1120px) {
     .tutorial-objective,
@@ -980,33 +1160,100 @@ body,
     }
 }
 
-/* 窄屏/分屏底部栏防重叠：紧凑装备栏、颜料槽与按钮间距 */
+/* 窄屏 / ~660px 分屏防重叠与防横向溢出 */
 @media (max-width: 960px) {
     #equip-panel {
-        left: 12px !important;
-        bottom: 14px !important;
-        min-width: 126px !important;
-        padding: 7px 10px !important;
+        left: 10px !important;
+        bottom: 12px !important;
+        min-width: 122px !important;
+        padding: 7px 9px !important;
     }
     #pigment-panel {
-        left: 44% !important;
-        bottom: 14px !important;
-        padding: 7px 14px !important;
-        gap: 10px !important;
+        left: 46% !important;
+        bottom: 12px !important;
+        padding: 7px 12px !important;
+        gap: 9px !important;
     }
     .pigment-slot {
         width: 38px !important;
         height: 38px !important;
     }
     .ui-btn {
-        bottom: 14px !important;
-        padding: 8px 12px !important;
-        font-size: 14px !important;
+        bottom: 12px !important;
+        padding: 8px 11px !important;
+        font-size: 13px !important;
     }
     #inventory-btn {
-        right: 108px !important;
+        right: 98px !important;
     }
     #craft-btn {
-        right: 12px !important;
+        right: 10px !important;
+    }
+}
+
+@media (max-width: 740px) {
+    #stats-panel {
+        top: 10px !important;
+        left: 10px !important;
+        padding: 7px 10px 7px 8px !important;
+        gap: 8px !important;
+    }
+    #hud-portrait-wrap {
+        width: 54px;
+        height: 54px;
+    }
+    .hud-portrait-ring {
+        width: 52px;
+        height: 52px;
+    }
+    .hud-bars-col,
+    #stats-panel .stat-item {
+        min-width: 146px !important;
+    }
+    #quest-tracker {
+        top: 10px !important;
+        right: 10px !important;
+    }
+    #craft-body {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    #craft-inventory {
+        flex: none !important;
+        border-right: none !important;
+        border-bottom: 1.5px solid rgba(38, 28, 20, 0.25) !important;
+        padding-right: 0 !important;
+        padding-bottom: 10px !important;
+    }
+    #craft-inv-grid {
+        grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)) !important;
+    }
+    #inventory-grid {
+        grid-template-columns: repeat(5, minmax(44px, 1fr)) !important;
+        gap: 8px !important;
+        padding: 12px !important;
+    }
+    .inventory-slot {
+        width: 52px !important;
+        height: 52px !important;
+    }
+    .inventory-slot .item-icon {
+        width: 40px !important;
+        height: 40px !important;
+    }
+    #equip-panel {
+        max-width: 130px;
+    }
+    .equip-effect {
+        display: none;
+    }
+    #pigment-panel {
+        left: 48% !important;
+        padding: 6px 10px !important;
+        gap: 8px !important;
+    }
+    .pigment-slot {
+        width: 34px !important;
+        height: 34px !important;
     }
 }

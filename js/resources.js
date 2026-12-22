@@ -292,6 +292,8 @@ class ResourceNode {
         this.respawnTime = 0;
         this.respawnDelay = 60000; // 60秒后重生
         this.glowPhase = Math.random() * Math.PI * 2;
+        this.swaySeed = Math.random() * Math.PI * 2;
+        this.flipX = Math.random() < 0.5 ? 1 : -1;
         this.wobble = 0;
         this.interactable = true;
     }
@@ -330,9 +332,99 @@ class ResourceNode {
         }
     }
     
-    draw(ctx) {
+    draw(ctx, player = null) {
         if (this.collected) return;
-        
+
+        const sprite = (typeof GameAssets !== 'undefined') ? GameAssets.get(this.data.id) : null;
+        const isNearby = !!(player && this.interactable && this.isPlayerNear(player.x, player.y, 64));
+
+        if (sprite) {
+            const targetHeights = {
+                stardustGrass:    54,
+                morningDew:       42,
+                charBranch:       50,
+                colorFruitRed:    54,
+                colorFruitYellow: 54,
+                colorFruitBlue:   54,
+                grayFluff:        46
+            };
+            const drawH = targetHeights[this.data.id] || 48;
+            const drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
+            const groundY = 16;
+            const isFluff = this.data.id === 'grayFluff';
+            const swayAngle = Math.sin(this.glowPhase * 0.75 + this.swaySeed) * (isFluff ? 0.055 : 0.042);
+            const hoverY = isFluff ? Math.sin(this.glowPhase * 0.9 + this.swaySeed) * 3.5 - 4 : 0;
+            const popScale = isNearby ? 1.07 : 1.0;
+
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            // 接地柔和墨迹椭圆投影
+            ctx.fillStyle = this.interactable
+                ? 'rgba(18, 13, 10, 0.30)'
+                : 'rgba(18, 13, 10, 0.14)';
+            ctx.beginPath();
+            ctx.ellipse(0, groundY, Math.max(15, drawW * 0.34), 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 靠近采集范围：羊皮纸温润微光 + 手绘虚线选圈
+            if (isNearby) {
+                const nearPulse = 0.34 + Math.sin(this.glowPhase * 2.2) * 0.1;
+                const haloR = Math.max(drawW, drawH) * 0.72;
+                const nearGrad = ctx.createRadialGradient(0, -4, 4, 0, -4, haloR);
+                nearGrad.addColorStop(0, `rgba(244, 218, 156, ${nearPulse})`);
+                nearGrad.addColorStop(0.6, `rgba(214, 174, 96, ${nearPulse * 0.38})`);
+                nearGrad.addColorStop(1, 'rgba(214, 174, 96, 0)');
+                ctx.fillStyle = nearGrad;
+                ctx.beginPath();
+                ctx.arc(0, -4, haloR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.strokeStyle = 'rgba(232, 198, 122, 0.85)';
+                ctx.lineWidth = 1.6;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.ellipse(0, groundY, Math.max(20, drawW * 0.44), 9.5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            } else if (this.interactable) {
+                // 非靠近时克制的羊皮纸氛围微晕
+                const rgb = Utils.hexToRgb(this.data.glowColor || '#D8B66E');
+                const softAlpha = 0.14 + Math.sin(this.glowPhase) * 0.06;
+                const haloR = Math.max(drawW, drawH) * 0.56;
+                const softGrad = ctx.createRadialGradient(0, -2, 2, 0, -2, haloR);
+                softGrad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${softAlpha})`);
+                softGrad.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+                ctx.fillStyle = softGrad;
+                ctx.beginPath();
+                ctx.arc(0, -2, haloR, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 绘制手绘资源精灵（底部锚定摇曳；非采摘时段降饱和半透明）
+            ctx.save();
+            if (!this.interactable) {
+                ctx.globalAlpha = 0.38;
+                ctx.filter = 'grayscale(0.75) brightness(0.84)';
+            }
+            ctx.translate(0, groundY + hoverY);
+            ctx.rotate(swayAngle);
+            ctx.scale(this.flipX * popScale, popScale);
+            ctx.drawImage(sprite, -drawW / 2, -drawH + 2, drawW, drawH);
+            ctx.filter = 'none';
+            ctx.restore();
+
+            // 靠近采集范围时的古羊皮纸按键提示铭牌
+            if (isNearby) {
+                this._drawPromptBadge(ctx, -drawH + groundY - 14, this.data.name);
+            }
+
+            ctx.restore();
+            return;
+        }
+
         const alpha = this.interactable ? 1 : 0.4;
         
         ctx.save();
@@ -356,6 +448,49 @@ class ResourceNode {
         // 根据图标类型绘制
         this.drawIcon(ctx);
         
+        ctx.restore();
+    }
+
+    _drawPromptBadge(ctx, yOffset, label) {
+        const text = `E 采集 · ${label}`;
+        ctx.save();
+        ctx.font = 'bold 12px "ZCOOL XiaoWei", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif';
+        const textW = ctx.measureText(text).width;
+        const padX = 10;
+        const bw = textW + padX * 2;
+        const bh = 23;
+        const bx = -bw / 2;
+        const by = yOffset - bh;
+        const r = 6;
+
+        // 墨影底托
+        ctx.fillStyle = 'rgba(16, 12, 9, 0.55)';
+        ctx.beginPath();
+        ctx.roundRect(bx + 2, by + 2.5, bw, bh, r);
+        ctx.fill();
+
+        // 羊皮纸铭牌
+        ctx.fillStyle = '#EFE2C4';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, r);
+        ctx.fill();
+
+        // 蘸水笔深墨边框
+        ctx.strokeStyle = '#1E1612';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // 内层细铜线
+        ctx.strokeStyle = 'rgba(150, 112, 52, 0.5)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.roundRect(bx + 2, by + 2, bw - 4, bh - 4, r - 1.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#201712';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, by + bh / 2 + 0.5);
         ctx.restore();
     }
     
@@ -673,6 +808,14 @@ class Inventory {
                 for (const key in TutorialCraftedItems) {
                     if (TutorialCraftedItems[key].id === id) {
                         itemData = TutorialCraftedItems[key];
+                        break;
+                    }
+                }
+            }
+            if (!itemData && typeof TutorialResources !== 'undefined') {
+                for (const key in TutorialResources) {
+                    if (TutorialResources[key].id === id) {
+                        itemData = TutorialResources[key];
                         break;
                     }
                 }

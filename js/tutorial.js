@@ -354,19 +354,79 @@ class TutorialSystem {
                 const dy = this.y - py;
                 return Math.sqrt(dx * dx + dy * dy) < (range || 60);
             },
-            draw: function(ctx) {
+            draw: function(ctx, player) {
                 if (this.collected) return;
-                const glow = (Math.sin((this.glowTimer || 0) * 3) + 1) * 0.5;
+                const t = this.glowTimer || 0;
+                const glow = (Math.sin(t * 2.8) + 1) * 0.5;
+                const gearImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('clockGear') : null;
+                const isNear = !!(player && this.isPlayerNear(player.x, player.y, 70));
+
                 ctx.save();
-                ctx.shadowColor = 'rgba(196,163,90,0.9)';
-                ctx.shadowBlur = 10 + glow * 8;
-                ctx.fillStyle = `rgba(196,163,90,${0.7 + glow * 0.3})`;
+                ctx.translate(this.x, this.y);
+
+                // 古铜暖金柔和光晕（无霓虹感）
+                const haloR = (isNear ? 44 : 36) + glow * 6;
+                const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, haloR);
+                halo.addColorStop(0, `rgba(232, 192, 104, ${0.28 + glow * 0.20})`);
+                halo.addColorStop(0.55, `rgba(188, 146, 68, ${0.12 + glow * 0.09})`);
+                halo.addColorStop(1, 'rgba(188, 146, 68, 0)');
+                ctx.fillStyle = halo;
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.arc(0, 0, haloR, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = 'rgba(255,220,120,0.9)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+
+                if (gearImg) {
+                    const drawH = 48;
+                    const drawW = drawH * (gearImg.naturalWidth / gearImg.naturalHeight);
+                    const bobY = Math.sin(t * 2.4) * 2.5;
+                    const tilt = Math.sin(t * 1.3) * 0.12;
+
+                    // 接地软墨影
+                    ctx.fillStyle = 'rgba(18, 13, 10, 0.32)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 19, 20, 6.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.save();
+                    ctx.translate(0, bobY);
+                    ctx.rotate(tilt);
+                    ctx.drawImage(gearImg, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = `rgba(196, 163, 90, ${0.7 + glow * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(236, 204, 128, 0.9)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                // 靠近或引导阶段显示手绘羊皮纸按键铭牌
+                if (isNear) {
+                    const label = 'E 拾取 · 生锈齿轮';
+                    ctx.font = 'bold 12px "ZCOOL XiaoWei", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif';
+                    const bw = ctx.measureText(label).width + 20;
+                    const bh = 23;
+                    const bx = -bw / 2;
+                    const by = -46;
+                    ctx.fillStyle = 'rgba(16, 12, 9, 0.55)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx + 2, by + 2.5, bw, bh, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#EFE2C4';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, bw, bh, 6);
+                    ctx.fill();
+                    ctx.strokeStyle = '#1E1612';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    ctx.fillStyle = '#201712';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, 0, by + bh / 2 + 0.5);
+                }
+
                 ctx.restore();
             },
             collect: function(player) {
@@ -421,16 +481,113 @@ class TutorialSystem {
                 const dy = this.y - py;
                 return Math.sqrt(dx * dx + dy * dy) < (range || 60);
             },
-            draw: function(ctx) {
-                const glow = (Math.sin((this.glowTimer || 0) * 2) + 1) * 0.5;
+            draw: function(ctx, player) {
+                const t = this.glowTimer || 0;
+                const glow = (Math.sin(t * 2.2) + 1) * 0.5;
+                const towerImg = (typeof GameAssets !== 'undefined') ? GameAssets.get('clockTower') : null;
+                const isNear = !!(player && this.isPlayerNear(player.x, player.y, 75));
+
                 ctx.save();
-                ctx.shadowColor = 'rgba(196,163,90,0.8)';
-                ctx.shadowBlur = 12 + glow * 8;
-                ctx.strokeStyle = `rgba(196,163,90,${0.7 + glow * 0.3})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, 18, 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.translate(this.x, this.y);
+
+                if (towerImg) {
+                    const drawW = 136;
+                    const drawH = drawW * (towerImg.naturalHeight / towerImg.naturalWidth); // ~312px
+                    const drawX = -drawW / 2;
+                    const drawY = 48 - drawH; // 塔基稳落在 y + 48，方便玩家站在塔前交互
+
+                    // 实测右侧墙面表盘中心 (0.6397, 0.4432)
+                    const dialX = drawX + drawW * 0.6397;
+                    const dialY = drawY + drawH * 0.4432;
+
+                    // 塔基墨迹阴影
+                    ctx.fillStyle = 'rgba(18, 13, 10, 0.36)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 42, 62, 19, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 柔和古铜引导光晕
+                    const mistR = 72 + glow * 14;
+                    const mist = ctx.createRadialGradient(dialX, dialY, 6, dialX, dialY, mistR);
+                    mist.addColorStop(0, `rgba(236, 200, 118, ${0.22 + glow * 0.14})`);
+                    mist.addColorStop(0.6, `rgba(186, 144, 68, ${0.09 + glow * 0.06})`);
+                    mist.addColorStop(1, 'rgba(186, 144, 68, 0)');
+                    ctx.fillStyle = mist;
+                    ctx.beginPath();
+                    ctx.arc(dialX, dialY, mistR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 手绘歪斜古钟塔
+                    ctx.drawImage(towerImg, drawX, drawY, drawW, drawH);
+
+                    // 精准右侧透视锻铁指针（仿佛卡滞微颤，等待上油）
+                    const handPt = (a, L) => {
+                        const dx = Math.cos(a) * L * 0.86;
+                        const dy = Math.sin(a) * L - dx * 0.16;
+                        return { x: dialX + dx, y: dialY + dy };
+                    };
+                    const twitch = Math.sin(t * 2.6) * 0.07;
+                    const hourAngle = -Math.PI * 0.35 + twitch * 0.3;
+                    const minAngle  =  Math.PI * 0.20 + twitch;
+                    const hourTip = handPt(hourAngle, drawW * 0.13);
+                    const minTip  = handPt(minAngle,  drawW * 0.19);
+
+                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = '#17120F';
+                    ctx.lineWidth = 3.4;
+                    ctx.beginPath();
+                    ctx.moveTo(dialX, dialY);
+                    ctx.lineTo(hourTip.x, hourTip.y);
+                    ctx.stroke();
+
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(dialX, dialY);
+                    ctx.lineTo(minTip.x, minTip.y);
+                    ctx.stroke();
+
+                    // 中心黄铜轴钉
+                    ctx.fillStyle = '#18120D';
+                    ctx.beginPath();
+                    ctx.arc(dialX, dialY, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#CFA24E';
+                    ctx.beginPath();
+                    ctx.arc(dialX, dialY, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 靠近交互范围时弹出羊皮纸铭牌
+                    if (isNear) {
+                        const label = 'E 为古钟上油';
+                        ctx.font = 'bold 12px "ZCOOL XiaoWei", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif';
+                        const bw = ctx.measureText(label).width + 20;
+                        const bh = 23;
+                        const bx = -bw / 2;
+                        const by = 56;
+                        ctx.fillStyle = 'rgba(16, 12, 9, 0.55)';
+                        ctx.beginPath();
+                        ctx.roundRect(bx + 2, by + 2.5, bw, bh, 6);
+                        ctx.fill();
+                        ctx.fillStyle = '#EFE2C4';
+                        ctx.beginPath();
+                        ctx.roundRect(bx, by, bw, bh, 6);
+                        ctx.fill();
+                        ctx.strokeStyle = '#1E1612';
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                        ctx.fillStyle = '#201712';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(label, 0, by + bh / 2 + 0.5);
+                    }
+                } else {
+                    ctx.strokeStyle = `rgba(196, 163, 90, ${0.7 + glow * 0.3})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
                 ctx.restore();
             }
         };
